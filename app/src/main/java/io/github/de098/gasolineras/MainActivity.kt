@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var pidiendo = false                  // el diálogo de permiso está en pantalla
     @Volatile private var otro: Pair<Double, Double>? = null   // «buscar en otro sitio» (temporal)
+    @Volatile private var ruta: Camino? = null   // ruta activa (geometría simplificada; no se vuelve a pedir al recargar)
     private var ultima: Triple<Int, Int, Boolean>? = null   // (combustible, radio, forzar) de la última carga
 
     private inner class Puente {
@@ -92,6 +93,27 @@ class MainActivity : Activity() {
                 js(r)
             }
         }
+
+        /** Calcula la ruta (con NaN en el origen, desde mi ubicación); responde con alNativo({tipo: "ruta", error?}) y, si va bien, la página recarga. */
+        @JavascriptInterface
+        fun rutaPedir(dLat: Double, dLon: Double, hLat: Double, hLon: Double, desvio: Int) {
+            val fin: (Pair<Double, Double>?) -> Unit = { ini ->
+                if (ini == null) js(JSONObject().put("tipo", "ruta").put("error", "ubic"))
+                else thread {
+                    val r = JSONObject().put("tipo", "ruta")
+                    try {
+                        ruta = Ruta.pedir(this@MainActivity, ini.first, ini.second, hLat, hLon, desvio.toDouble())
+                        otro = null
+                    } catch (_: SinRuta) { r.put("error", "nada") } catch (_: Exception) { r.put("error", "red") }
+                    js(r)
+                }
+            }
+            if (dLat.isNaN()) miPunto(fin) else fin(Pair(dLat, dLon))
+        }
+
+        /** Sale del modo ruta. */
+        @JavascriptInterface
+        fun quitarRuta() { ruta = null }
 
         /** Vuelve a pedir el permiso de ubicación. */
         @JavascriptInterface
@@ -180,6 +202,7 @@ class MainActivity : Activity() {
     private fun arrancar() {
         val (comb, radio, forzar) = ultima ?: return
         if (pidiendo) return   // cuando conteste el diálogo se repite solo
+        ruta?.let { js(JSONObject().put("tipo", "cargando")); buscarRuta(it, comb, radio, forzar); return }
         otro?.let { js(JSONObject().put("tipo", "cargando")); buscarEn(it.first, it.second, comb, radio, forzar); return }
         if (!Lugares.decidido(this)) return   // la página aún pregunta «¿Usar el GPS?»
         if (!Lugares.usaGps(this)) {
@@ -201,30 +224,52 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Gasolineras del radio alrededor de un punto cualquiera (GPS, sitio predeterminado u otro sitio). */
-    private fun buscarEn(lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) {
+    /** Mi punto de partida: GPS o sitio predeterminado, según el ajuste (null si no hay). */
+    private fun miPunto(fin: (Pair<Double, Double>?) -> Unit) {
+        if (!Lugares.usaGps(this)) { fin(Lugares.sitio(this)?.let { Pair(it.lat, it.lon) }); return }
+        if (!Ubicacion.tienePermiso(this)) { fin(null); return }
+        runOnUiThread { Ubicacion.obtener(this) { loc -> fin(loc?.let { Pair(it.latitude, it.longitude) }) } }
+    }
+
+    /** Fila de la lista para la página. */
+    private fun fila(e: Est, km: Double, precio: Double, ahora: LocalDateTime): JSONObject {
+        val p = Horario.parsear(e.horario)
+        return JSONObject().put("id", e.id).put("r", e.rotulo).put("d", e.dir).put("l", e.loc)
+            .put("km", km).put("lat", e.lat).put("lon", e.lon).put("p", precio)
+            .put("ab", Horario.estado(p, ahora)).put("h24", Horario.es24h(p))
+    }
+
+    /** Trabajo con datos en un hilo aparte; cualquier fallo se le cuenta a la página. */
+    private fun enHilo(trabajo: () -> Unit) {
         thread {
-            try {
-                val r = Datos.obtener(this, forzar)
-                val ocultas = Datos.ocultas(this)
-                val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble(), ocultas)
-                val ahora = LocalDateTime.now()
-                val a = JSONArray()
-                for (g in cerca) {
-                    val p = Horario.parsear(g.e.horario)
-                    a.put(JSONObject().put("id", g.e.id).put("r", g.e.rotulo).put("d", g.e.dir).put("l", g.e.loc)
-                        .put("km", g.km).put("lat", g.e.lat).put("lon", g.e.lon).put("p", g.precio)
-                        .put("ab", Horario.estado(p, ahora)).put("h24", Horario.es24h(p)))
-                }
-                js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", lat).put("lon", lon)
-                    .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a))
-                Widgets.actualizarTodos(this)
-            } catch (e: ErrorUsuario) {
-                js(JSONObject().put("tipo", "error").put("mensaje", e.message))
-            } catch (e: Exception) {
-                js(JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios)))
-            }
+            try { trabajo() }
+            catch (e: ErrorUsuario) { js(JSONObject().put("tipo", "error").put("mensaje", e.message)) }
+            catch (e: Exception) { js(JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios))) }
         }
+    }
+
+    /** Gasolineras del radio alrededor de un punto cualquiera (GPS, sitio predeterminado u otro sitio). */
+    private fun buscarEn(lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) = enHilo {
+        val r = Datos.obtener(this, forzar)
+        val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble(), Datos.ocultas(this))
+        val ahora = LocalDateTime.now()
+        val a = JSONArray()
+        for (g in cerca) a.put(fila(g.e, g.km, g.precio, ahora))
+        js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", lat).put("lon", lon)
+            .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a))
+        Widgets.actualizarTodos(this)
+    }
+
+    /** Gasolineras en el camino: «km» es desde el inicio por la ruta y «dv» el desvío; va también la línea para dibujarla. */
+    private fun buscarRuta(cam: Camino, comb: Int, radio: Int, forzar: Boolean) = enHilo {
+        val r = Datos.obtener(this, forzar)
+        val ahora = LocalDateTime.now()
+        val a = JSONArray()
+        for (g in Ruta.filtrar(r.lista, cam, comb, Datos.ocultas(this))) a.put(fila(g.e, g.km, g.precio, ahora).put("dv", g.desvio))
+        val trazo = JSONArray()
+        for (i in cam.lat.indices) trazo.put(JSONArray().put(Math.round(cam.lat[i] * 1e5) / 1e5).put(Math.round(cam.lon[i] * 1e5) / 1e5))
+        js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", cam.lat[0]).put("lon", cam.lon[0])
+            .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a).put("ruta", trazo))
     }
 
     private fun mime(p: String) = when (p.substringAfterLast('.', "")) {

@@ -130,9 +130,10 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
     <span class="hora" id="hora"></span>
     <button id="bvista" data-t="mapa">Mapa</button>
     <button id="blupa" class="icono lupa" data-t-aria="otro_sitio" data-t-title="otro_sitio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button id="bruta" class="icono lupa" data-t-aria="ruta_titulo" data-t-title="ruta_titulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 16.5v-4a3 3 0 0 1 3-3h6a3 3 0 0 0 3-2.5"/></svg></button>
     <button id="bajus" class="icono" data-t-aria="ajustes" data-t-title="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <div class="isla otro" id="otro" hidden><span id="otrot"></span><button id="botro" data-t-aria="volver_ubic" aria-label="×">×</button></div>
+  <div class="isla otro" id="otro" hidden><span id="otrot"></span><button id="botro" aria-label="×">×</button></div>
   <div class="chips" id="chips"></div>
   <div class="isla" id="opciones">
     <div class="rtxt" id="rtxt">Radio: 12 km</div>
@@ -169,6 +170,19 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
     <button class="filaj" id="gno" data-t="gps_no"></button>
   </div>
 </div></div>
+<div id="ruta" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
+  <div class="acab"><b data-t="ruta_titulo"></b><button id="rcerrar" data-t="cerrar">Cerrar</button></div>
+  <div class="acuerpo">
+    <h2 data-t="ruta_desde"></h2>
+    <button class="filaj" id="rdesde"></button>
+    <h2 data-t="ruta_hasta"></h2>
+    <button class="filaj" id="rhasta"></button>
+    <h2 data-t="ruta_desvio"></h2>
+    <div class="chips" id="rdv"></div>
+    <div class="nota" id="rnota"></div>
+    <button class="primario filaj" id="rgo" data-t="ruta_ir"></button>
+  </div>
+</div></div>
 <div id="buscador" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
   <div class="acab"><b id="btitulo"></b><button id="bcerrar" data-t="cerrar">Cerrar</button></div>
   <div class="acuerpo">
@@ -203,7 +217,7 @@ function guarda(k, v) { try { localStorage.setItem("g_" + k, JSON.stringify(v));
 const NEXTRA = 15;   // combustibles poco comunes (índices 5-19; mismo orden que Datos.EXTRA)
 const S = { comb: ls("comb", 0), radio: ls("radio", 12), orden: ls("orden", "precio"), solo: ls("solo", false),
   extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), ocultas: new Set(ls("ocultas", [])), media: ls("media", false),
-  vista: ls("vista", "lista"), favs: new Set(ls("favs", [])), datos: null, fecha: "", sinRed: false, cargando: false, abierta: null };
+  vista: ls("vista", "lista"), favs: new Set(ls("favs", [])), ruta: null, datos: null, fecha: "", sinRed: false, cargando: false, abierta: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fp = p => tr("precio_fmt", p);
 const MINUS = new Set(["de", "del", "la", "las", "los", "el", "y", "en", "a"]);
@@ -230,8 +244,9 @@ let MEDIA = null;
 
 window.alNativo = function (m) {
   if (m.tipo === "lugares") { pintaLugares(m); return; }
+  if (m.tipo === "ruta") { rutaLista(m); return; }
   // si se cambia de combustible o de radio deprisa, las respuestas pueden llegar desordenadas: se ignoran las viejas
-  if (m.tipo === "datos" && (m.comb !== S.comb || m.radio !== S.radio)) return;
+  if (m.tipo === "datos" && (m.comb !== S.comb || m.radio !== S.radio || !!m.ruta !== !!S.ruta)) return;
   if (m.tipo === "cargando") { S.cargando = true; muestraMsg(null); }
   else if (m.tipo === "datos") {
     S.cargando = false; S.datos = m; S.fecha = m.fecha; S.sinRed = m.sinRed; S.recibido = Date.now(); muestraMsg(null);
@@ -248,7 +263,9 @@ window.alNativo = function (m) {
 window.atras = function () {
   if (!$("gps").hidden) return true;   // la pregunta del primer arranque hay que contestarla
   if (!$("buscador").hidden) { cierraBuscador(); return true; }
+  if (!$("ruta").hidden) { $("ruta").hidden = true; return true; }
   if (!$("ajustes").hidden) { cierraAjustes(); return true; }
+  if (S.ruta) { quitaRuta(); return true; }
   if (S.otro) { quitaOtro(); return true; }
   if (S.vista !== "mapa") return false;
   if ($("ficha").dataset.id) { delete $("ficha").dataset.id; fichaVacia(); return true; }
@@ -268,6 +285,7 @@ function muestraMsg(t, botones) {
 function visibles() {
   if (!S.datos) return [];
   let l = S.datos.lista.filter(g => !(S.solo && g.ab === 2));
+  // en ruta, «km» es la distancia desde el inicio por el camino
   l.sort(S.orden === "precio" ? (a, b) => a.p - b.p || a.km - b.km : (a, b) => a.km - b.km || a.p - b.p);
   return l;
 }
@@ -279,7 +297,7 @@ const estrella = on => '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon poi
 
 function filaHtml(g, min) {
   const et = g.h24 ? '<span class="ins">' + esc(tr("h24")) + '</span>' : g.ab === 2 ? '<span class="ins mal">' + esc(tr("cerrada")) + '</span>' : "";
-  const sub = [bonito(g.l), fk(g.km)].filter(Boolean).join(" · ");
+  const sub = [bonito(g.l), g.dv === undefined ? fk(g.km) : tr("km_camino", g.km, g.dv)].filter(Boolean).join(" · ");
   const fav = S.favs.has(g.id), txt = esc(tr(fav ? "quitar_fav" : "anadir_fav"));
   return '<div class="hueco" data-id="' + esc(g.id) + '"><div class="detras"><span class="lado izq">' + estrella(!fav) + '<span class="t">' + txt +
     '</span></span><span class="lado der"><span class="t">' + txt + '</span>' + estrella(!fav) + '</span></div>' +
@@ -352,8 +370,11 @@ function pinta() {
   $("oprecio").classList.toggle("on", S.orden === "precio"); $("odist").classList.toggle("on", S.orden === "distancia");
   const l = visibles();
   MEDIA = S.media && l.length ? l.reduce((t, g) => t + g.p, 0) / l.length : null;
-  $("otro").hidden = !S.otro; if (S.otro) $("otrot").textContent = tr("buscando_en", S.otro.n);
-  $("rtxt").textContent = tr("radio", S.radio) + (S.datos ? " · " + tr("n_gas", l.length) : S.cargando ? " · " + tr("buscando") : "");
+  $("odist").textContent = tr(S.ruta ? "orden_camino" : "distancia");
+  $("otro").hidden = !(S.ruta || S.otro);
+  if (S.ruta) $("otrot").textContent = tr("camino", S.ruta.d || tr("mi_ubic"), S.ruta.h); else if (S.otro) $("otrot").textContent = tr("buscando_en", S.otro.n);
+  $("botro").setAttribute("aria-label", tr(S.ruta ? "salir_camino" : "volver_ubic"));
+  $("rtxt").textContent = (S.ruta ? tr("desvio_max", S.ruta.desvio) : tr("radio", S.radio)) + (S.datos ? " · " + tr("n_gas", l.length) : S.cargando ? " · " + tr("buscando") : "");
   $("pie").textContent = S.cargando ? tr("cargando") : S.fecha ? tr("pie", S.fecha, S.sinRed) : "";
   const hm = /(\d{1,2}):(\d{2})/.exec(S.fecha || "");   // solo la hora; la fecha completa sigue en el pie
   $("hora").innerHTML = S.cargando ? "…" : hm ? esc(tr("actualizado")) + "<b>" + hm[1].padStart(2, "0") + ":" + hm[2] + "</b>" : "";
@@ -392,12 +413,14 @@ function pintaMapa(l, porId, min) {
   if (!S.datos) { capa.clearLayers(); mapa._clave = null; $("ficha").innerHTML = ""; return; }
   const d = S.datos, centro = [d.lat, d.lon];
   // las marcas solo se rehacen si cambian los datos o los filtros (no al tocar una o al cambiar el orden)
-  const clave = [d.fecha, d.lat, d.lon, S.radio, S.comb, S.solo, l.length].join("|");
+  const clave = [d.fecha, d.lat, d.lon, S.radio, S.comb, S.solo, l.length, d.ruta ? d.ruta.length : 0].join("|");
   if (mapa._clave === clave) { if (fa && porId[fa]) fichaDe(porId[fa], min); else fichaVacia(); return; }
   mapa._clave = clave;
   capa.clearLayers();
   L.marker(centro, { icon: L.divIcon({ className: "", html: '<div class="yo" style="transform:translate(-50%,-50%)"></div>', iconSize: [0, 0] }), interactive: false }).addTo(capa);
-  const circ = L.circle(centro, { radius: S.radio * 1000, color: "#3584e4", weight: 2, fillOpacity: 0.05 }).addTo(capa);
+  // en ruta, la línea del camino en el color del tema; si no, el círculo del radio
+  const circ = d.ruta ? L.polyline(d.ruta, { color: "#3584e4", weight: 5, opacity: .8 }).addTo(capa)
+    : L.circle(centro, { radius: S.radio * 1000, color: "#3584e4", weight: 2, fillOpacity: 0.05 }).addTo(capa);
   // las 30 más baratas con etiqueta de precio; el resto, puntos dibujados en canvas (mucho más ligeros)
   // al tocar un punto se convierte en etiqueta con su precio (y sale su ficha, como en las demás)
   const etiqueta = g => {
@@ -410,7 +433,8 @@ function pintaMapa(l, porId, min) {
     const c = L.circleMarker([g.lat, g.lon], { radius: 8, color: "#78858f", weight: 2, fillColor: "#ffffff", fillOpacity: 1 }).addTo(capa);
     c.on("click", () => { capa.removeLayer(c); etiqueta(g); $("ficha").dataset.id = g.id; fichaDe(g, min); });
   });
-  if (!(mapa._centrado === S.radio + "|" + d.lat + "|" + d.lon)) { mapa.fitBounds(circ.getBounds()); mapa._centrado = S.radio + "|" + d.lat + "|" + d.lon; }
+  const cen = (d.ruta ? "r" + d.ruta.length : S.radio) + "|" + d.lat + "|" + d.lon;
+  if (mapa._centrado !== cen) { mapa.fitBounds(circ.getBounds()); mapa._centrado = cen; }
   if (fa && porId[fa]) fichaDe(porId[fa], min); else fichaVacia();
 }
 
@@ -428,8 +452,12 @@ try { C = JSON.parse(Gas.config()); } catch (e) {}
 let modoBusca = "sitio";   // "sitio" = fija el predeterminado; "otro" = busca temporalmente en otro sitio
 function abreBuscador(modo) {
   modoBusca = modo;
-  $("btitulo").textContent = tr(modo === "sitio" ? "elegir_sitio" : "otro_sitio");
-  $("bq").value = ""; $("bres").innerHTML = ""; $("bnota").textContent = tr("lugar_ayuda");
+  $("btitulo").textContent = tr({ sitio: "elegir_sitio", otro: "otro_sitio", desde: "ruta_desde", hasta: "ruta_hasta" }[modo]);
+  $("bq").value = ""; $("bres").innerHTML = "";
+  if (modo === "desde") {   // el origen por defecto es mi ubicación
+    const b = document.createElement("button"); b.className = "res"; b.textContent = tr("mi_ubic");
+    b.onclick = () => { $("buscador").hidden = true; R.desde = null; pintaRuta(); }; $("bres").appendChild(b);
+  } $("bnota").textContent = tr("lugar_ayuda");
   $("bgo").disabled = false; $("buscador").hidden = false; $("bq").focus();
 }
 function cierraBuscador() {
@@ -456,16 +484,49 @@ function pintaLugares(m) {
 }
 function eligeLugar(l) {
   $("buscador").hidden = true;
+  if (modoBusca === "desde" || modoBusca === "hasta") { R[modoBusca] = { n: l.n, lat: l.lat, lon: l.lon }; pintaRuta(); return; }
   if (modoBusca === "sitio") {
     C.sitio = l.n; Gas.fijarSitio(l.n, l.lat, l.lon); pintaUbic();
     if (!C.gps) { if (!$("ajustes").hidden) sucio = true; else cargar(false); }   // se busca alrededor del nuevo sitio
   } else {
+    if (S.ruta) { S.ruta = null; Gas.quitarRuta(); }   // «otro sitio» y «ruta» no van juntos
     S.otro = { n: l.n, lat: l.lat, lon: l.lon }; Gas.fijarOtro(l.lat, l.lon); cargar(false);
   }
 }
 function quitaOtro() { S.otro = null; Gas.fijarOtro(NaN, NaN); cargar(false); }
 $("blupa").onclick = () => abreBuscador("otro");
-$("botro").onclick = quitaOtro;
+$("botro").onclick = () => S.ruta ? quitaRuta() : quitaOtro();
+// ---- gasolineras en el camino entre dos sitios ----
+const R = { desde: null, hasta: null, desvio: ls("desvio", 2), pidiendo: null };   // desde null = mi ubicación
+function quitaRuta() { S.ruta = null; Gas.quitarRuta(); cargar(false); }
+function pintaRuta() {
+  $("rdesde").innerHTML = esc(R.desde ? R.desde.n : tr("mi_ubic"));
+  $("rhasta").innerHTML = esc(R.hasta ? R.hasta.n : tr("elegir_destino"));
+  $("rdv").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.k === R.desvio));
+  $("rgo").disabled = !R.hasta || !!R.pidiendo;
+}
+[1, 2, 5].forEach(k => {
+  const b = document.createElement("button"); b.textContent = tr("km_n", k); b.dataset.k = k;
+  b.onclick = () => { R.desvio = k; guarda("desvio", k); pintaRuta(); }; $("rdv").appendChild(b);
+});
+$("bruta").onclick = () => { $("rnota").textContent = ""; pintaRuta(); $("ruta").hidden = false; };
+$("rdesde").onclick = () => abreBuscador("desde");
+$("rhasta").onclick = () => abreBuscador("hasta");
+$("rcerrar").onclick = () => { $("ruta").hidden = true; };
+$("ruta").onclick = e => { if (e.target === $("ruta")) $("ruta").hidden = true; };
+$("rgo").onclick = () => {
+  if (!R.hasta || R.pidiendo) return;
+  R.pidiendo = { d: R.desde && R.desde.n, h: R.hasta.n, desvio: R.desvio };
+  $("rnota").textContent = tr("buscando"); pintaRuta();
+  Gas.rutaPedir(R.desde ? R.desde.lat : NaN, R.desde ? R.desde.lon : NaN, R.hasta.lat, R.hasta.lon, R.desvio);
+};
+// respuesta de Kotlin: error (se cuenta en la ventana) o ruta lista (se cargan las gasolineras del camino)
+function rutaLista(m) {
+  const p = R.pidiendo; R.pidiendo = null; pintaRuta();
+  if (m.error) { $("rnota").textContent = tr("ruta_" + m.error); return; }
+  if (!p) return;
+  S.ruta = p; S.otro = null; Gas.fijarOtro(NaN, NaN); $("ruta").hidden = true; cargar(false);
+}
 $("bcerrar").onclick = cierraBuscador;
 $("buscador").onclick = e => { if (e.target === $("buscador")) cierraBuscador(); };
 $("gsi").onclick = () => { C.gps = C.decidido = true; Gas.ponerGps(true); $("gps").hidden = true; cargar(false); };

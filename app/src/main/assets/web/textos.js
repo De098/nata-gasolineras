@@ -391,6 +391,57 @@ Object.assign(TEXTOS.pt, {
   lugar_nada: "Local não encontrado.",
 });
 
+// gasolineras en el camino entre dos sitios
+Object.assign(TEXTOS.es, {
+  ruta_titulo: "Gasolineras en el camino", ruta_desde: "Desde", ruta_hasta: "Hasta", mi_ubic: "Mi ubicación", elegir_destino: "Elegir destino",
+  ruta_desvio: "Desvío máximo", ruta_ir: "Buscar en el camino", orden_camino: "Camino", camino: (a, b) => "Camino: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Salir del camino", desvio_max: n => "Desvío máximo: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · desvío ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "No se ha podido calcular la ruta: comprueba tu conexión a internet.", ruta_nada: "No se ha encontrado un camino entre esos dos sitios.", ruta_ubic: "No se ha podido obtener tu ubicación para empezar la ruta.",
+});
+Object.assign(TEXTOS.en, {
+  ruta_titulo: "Stations along a route", ruta_desde: "From", ruta_hasta: "To", mi_ubic: "My location", elegir_destino: "Choose destination",
+  ruta_desvio: "Maximum detour", ruta_ir: "Search along the route", orden_camino: "Route", camino: (a, b) => "Route: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Leave the route", desvio_max: n => "Maximum detour: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · detour ${d.toFixed(1)} km`,
+  ruta_red: "Couldn't work out the route: check your internet connection.", ruta_nada: "No route was found between those two places.", ruta_ubic: "Couldn't get your location to start the route.",
+});
+Object.assign(TEXTOS.fr, {
+  ruta_titulo: "Stations sur le trajet", ruta_desde: "De", ruta_hasta: "À", mi_ubic: "Ma position", elegir_destino: "Choisir la destination",
+  ruta_desvio: "Détour maximal", ruta_ir: "Chercher sur le trajet", orden_camino: "Trajet", camino: (a, b) => "Trajet : {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Quitter le trajet", desvio_max: n => "Détour maximal : {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · détour ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "Impossible de calculer l’itinéraire : vérifiez votre connexion internet.", ruta_nada: "Aucun itinéraire trouvé entre ces deux endroits.", ruta_ubic: "Impossible d’obtenir votre position pour démarrer l’itinéraire.",
+});
+Object.assign(TEXTOS.ca, {
+  ruta_titulo: "Gasolineres pel camí", ruta_desde: "Des de", ruta_hasta: "Fins a", mi_ubic: "La meva ubicació", elegir_destino: "Tria la destinació",
+  ruta_desvio: "Desviament màxim", ruta_ir: "Cerca pel camí", orden_camino: "Camí", camino: (a, b) => "Camí: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Surt del camí", desvio_max: n => "Desviament màxim: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · desviament ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "No s’ha pogut calcular la ruta: comprova la connexió a internet.", ruta_nada: "No s’ha trobat cap camí entre aquests dos llocs.", ruta_ubic: "No s’ha pogut obtenir la teva ubicació per començar la ruta.",
+});
+Object.assign(TEXTOS.de, {
+  ruta_titulo: "Tankstellen auf der Strecke", ruta_desde: "Von", ruta_hasta: "Nach", mi_ubic: "Mein Standort", elegir_destino: "Ziel wählen",
+  ruta_desvio: "Maximaler Umweg", ruta_ir: "Auf der Strecke suchen", orden_camino: "Strecke", camino: (a, b) => "Strecke: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Strecke verlassen", desvio_max: n => "Maximaler Umweg: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · Umweg ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "Die Route konnte nicht berechnet werden: Prüfe deine Internetverbindung.", ruta_nada: "Zwischen diesen beiden Orten wurde keine Route gefunden.", ruta_ubic: "Dein Standort für den Start der Route war nicht zu ermitteln.",
+});
+Object.assign(TEXTOS.it, {
+  ruta_titulo: "Distributori lungo il percorso", ruta_desde: "Da", ruta_hasta: "A", mi_ubic: "La mia posizione", elegir_destino: "Scegli la destinazione",
+  ruta_desvio: "Deviazione massima", ruta_ir: "Cerca lungo il percorso", orden_camino: "Percorso", camino: (a, b) => "Percorso: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Esci dal percorso", desvio_max: n => "Deviazione massima: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · deviazione ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "Impossibile calcolare il percorso: controlla la connessione a internet.", ruta_nada: "Nessun percorso trovato tra questi due luoghi.", ruta_ubic: "Impossibile ottenere la tua posizione per iniziare il percorso.",
+});
+Object.assign(TEXTOS.pt, {
+  ruta_titulo: "Bombas no caminho", ruta_desde: "De", ruta_hasta: "Para", mi_ubic: "A minha localização", elegir_destino: "Escolher o destino",
+  ruta_desvio: "Desvio máximo", ruta_ir: "Pesquisar no caminho", orden_camino: "Caminho", camino: (a, b) => "Caminho: {0} → {1}".replace("{0}", a).replace("{1}", b),
+  salir_camino: "Sair do caminho", desvio_max: n => "Desvio máximo: {0} km".replace("{0}", n), km_n: n => n + " km",
+  km_camino: (k, d) => `km ${Math.round(k)} · desvio ${d.toFixed(1).replace(".", ",")} km`,
+  ruta_red: "Não foi possível calcular o trajeto: verifique a ligação à internet.", ruta_nada: "Não foi encontrado nenhum caminho entre esses dois locais.", ruta_ubic: "Não foi possível obter a sua localização para iniciar o trajeto.",
+});
+
 /** Idioma de la página: "es", "en", "fr", "ca", "de", "it" o "pt". */
 const IDIOMA = (() => {
   const SIMILARES = ["es", "gl", "eu"];   // gallego y euskera: castellano
