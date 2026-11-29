@@ -74,6 +74,7 @@ object Ubicacion {
 
     /** Última ubicación guardada por la app (para el widget). */
     fun guardada(c: Context): Pair<Double, Double>? {
+        if (!Lugares.usaGps(c)) return Lugares.sitio(c)?.let { Pair(it.lat, it.lon) }   // sin GPS: el sitio predeterminado
         val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
         val la = p.getString("lat", null)?.toDoubleOrNull() ?: return null
         val lo = p.getString("lon", null)?.toDoubleOrNull() ?: return null

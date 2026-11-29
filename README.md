@@ -22,7 +22,7 @@ compactados en un único archivo de la app y se reutilizan 30 minutos; sin red s
 
 ## Privacidad
 Sin cuenta, sin anuncios, sin rastreo y sin Google Play Services. La ubicación se usa solo en el móvil para calcular
-distancias y nunca se envía. Las únicas peticiones de red son los precios del Ministerio y las teselas del mapa.
+distancias y nunca se envía. Las únicas peticiones de red son los precios del Ministerio, las teselas del mapa y, si se busca un lugar, el texto buscado a Nominatim (OSM).
 No tiene permisos de segundo plano.
 
 ## Cómo está hecha
@@ -35,6 +35,7 @@ servido desde un host inventado; la página habla con la app por el puente `Gas`
 | Archivo | Qué hace |
 |---|---|
 | `Datos.kt` | descarga los precios del Ministerio leyéndolos en flujo, guarda solo los campos usados en `estaciones.json` y calcula las gasolineras del radio |
+| `Lugares.kt` | búsqueda de lugares con Nominatim (OpenStreetMap, solo al pulsar Buscar y como mucho 1 petición por segundo) y ajustes de GPS / sitio predeterminado |
 | `Ubicacion.kt` | ubicación con `LocationManager` (GPS o red), reutilizando la reciente si tiene menos de 2 minutos |
 | `MainActivity.kt` | el `WebView`, el puente con la página, el permiso de ubicación y abrir una gasolinera en la app de mapas |
 | `Widgets.kt` | el widget «Las 3 más baratas» y el selector de app de mapas |

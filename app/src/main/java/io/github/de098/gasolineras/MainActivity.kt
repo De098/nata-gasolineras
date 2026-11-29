@@ -39,6 +39,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var pidiendo = false                  // el diálogo de permiso está en pantalla
+    private var otro: Pair<Double, Double>? = null   // «buscar en otro sitio» (temporal)
     private var ultima: Triple<Int, Int, Boolean>? = null   // (combustible, radio, forzar) de la última carga
 
     private inner class Puente {
@@ -55,6 +56,42 @@ class MainActivity : Activity() {
         /** Marcas (normalizadas, ordenadas) de los últimos datos guardados, como JSON. */
         @JavascriptInterface
         fun marcas(): String = JSONArray(Datos.marcas(this@MainActivity)).toString()
+
+        /** Ajustes de ubicación como JSON: usar GPS, si ya se decidió y nombre del sitio predeterminado. */
+        @JavascriptInterface
+        fun config(): String = JSONObject().put("gps", Lugares.usaGps(this@MainActivity))
+            .put("decidido", Lugares.decidido(this@MainActivity))
+            .put("sitio", Lugares.sitio(this@MainActivity)?.nombre ?: JSONObject.NULL).toString()
+
+        /** Activa o desactiva el GPS; solo al activarlo se pide el permiso (la página recarga después). */
+        @JavascriptInterface
+        fun ponerGps(on: Boolean) {
+            Lugares.ponerGps(this@MainActivity, on)
+            if (on && !Ubicacion.tienePermiso(this@MainActivity)) runOnUiThread { pedirPermiso() }
+        }
+
+        /** Guarda el sitio predeterminado. */
+        @JavascriptInterface
+        fun fijarSitio(nombre: String, lat: Double, lon: Double) = Lugares.ponerSitio(this@MainActivity, nombre, lat, lon)
+
+        /** Busca gasolineras alrededor de otro punto (temporal) o, con NaN, vuelve a la ubicación normal. */
+        @JavascriptInterface
+        fun fijarOtro(lat: Double, lon: Double) { otro = if (lat.isNaN()) null else Pair(lat, lon) }
+
+        /** Busca lugares por nombre; la respuesta llega con alNativo({tipo: "lugares", …}). */
+        @JavascriptInterface
+        fun buscarLugar(consulta: String) {
+            thread {
+                val r = JSONObject().put("tipo", "lugares")
+                try {
+                    val a = JSONArray()
+                    for (l in Lugares.buscar(this@MainActivity, consulta))
+                        a.put(JSONObject().put("n", l.nombre).put("lat", l.lat).put("lon", l.lon))
+                    r.put("lista", a)
+                } catch (_: Exception) { r.put("error", "red") }
+                js(r)
+            }
+        }
 
         /** Vuelve a pedir el permiso de ubicación. */
         @JavascriptInterface
@@ -111,7 +148,8 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33)
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { atras() }
         web.loadUrl("https://$HOST/")
-        if (!Ubicacion.tienePermiso(this)) pedirPermiso()   // al abrir la app
+        // al abrir la app; sin GPS (o sin haber contestado aún) no se pide nada
+        if (Lugares.decidido(this) && Lugares.usaGps(this) && !Ubicacion.tienePermiso(this)) pedirPermiso()
     }
 
     @Deprecated("Deprecated in Java")
@@ -142,6 +180,15 @@ class MainActivity : Activity() {
     private fun arrancar() {
         val (comb, radio, forzar) = ultima ?: return
         if (pidiendo) return   // cuando conteste el diálogo se repite solo
+        otro?.let { js(JSONObject().put("tipo", "cargando")); buscarEn(it.first, it.second, comb, radio, forzar); return }
+        if (!Lugares.decidido(this)) return   // la página aún pregunta «¿Usar el GPS?»
+        if (!Lugares.usaGps(this)) {
+            val s = Lugares.sitio(this)
+            if (s == null) { js(JSONObject().put("tipo", "sinSitio")); return }
+            js(JSONObject().put("tipo", "cargando"))
+            buscarEn(s.lat, s.lon, comb, radio, forzar)
+            return
+        }
         if (!Ubicacion.tienePermiso(this)) { js(JSONObject().put("tipo", "sinPermiso")); return }
         js(JSONObject().put("tipo", "cargando"))
         Ubicacion.obtener(this) { loc ->
@@ -150,27 +197,32 @@ class MainActivity : Activity() {
                 return@obtener
             }
             Ubicacion.guardar(this, loc.latitude, loc.longitude)
-            thread {
-                try {
-                    val r = Datos.obtener(this, forzar)
-                    val ocultas = Datos.ocultas(this)
-                    val cerca = Datos.cercanas(r.lista, loc.latitude, loc.longitude, comb, radio.toDouble(), ocultas)
-                    val ahora = LocalDateTime.now()
-                    val a = JSONArray()
-                    for (g in cerca) {
-                        val p = Horario.parsear(g.e.horario)
-                        a.put(JSONObject().put("id", g.e.id).put("r", g.e.rotulo).put("d", g.e.dir).put("l", g.e.loc)
-                            .put("km", g.km).put("lat", g.e.lat).put("lon", g.e.lon).put("p", g.precio)
-                            .put("ab", Horario.estado(p, ahora)).put("h24", Horario.es24h(p)))
-                    }
-                    js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", loc.latitude).put("lon", loc.longitude)
-                        .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a))
-                    Widgets.actualizarTodos(this)
-                } catch (e: ErrorUsuario) {
-                    js(JSONObject().put("tipo", "error").put("mensaje", e.message))
-                } catch (e: Exception) {
-                    js(JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios)))
+            buscarEn(loc.latitude, loc.longitude, comb, radio, forzar)
+        }
+    }
+
+    /** Gasolineras del radio alrededor de un punto cualquiera (GPS, sitio predeterminado u otro sitio). */
+    private fun buscarEn(lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) {
+        thread {
+            try {
+                val r = Datos.obtener(this, forzar)
+                val ocultas = Datos.ocultas(this)
+                val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble(), ocultas)
+                val ahora = LocalDateTime.now()
+                val a = JSONArray()
+                for (g in cerca) {
+                    val p = Horario.parsear(g.e.horario)
+                    a.put(JSONObject().put("id", g.e.id).put("r", g.e.rotulo).put("d", g.e.dir).put("l", g.e.loc)
+                        .put("km", g.km).put("lat", g.e.lat).put("lon", g.e.lon).put("p", g.precio)
+                        .put("ab", Horario.estado(p, ahora)).put("h24", Horario.es24h(p)))
                 }
+                js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", lat).put("lon", lon)
+                    .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a))
+                Widgets.actualizarTodos(this)
+            } catch (e: ErrorUsuario) {
+                js(JSONObject().put("tipo", "error").put("mensaje", e.message))
+            } catch (e: Exception) {
+                js(JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios)))
             }
         }
     }

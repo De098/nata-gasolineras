@@ -52,16 +52,16 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
 .vsmedia { color: var(--suave); font-size: .8rem; font-weight: 700; }
 /* ventana de ajustes: en medio, con el fondo oscurecido */
-#ajustes { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center;
+.modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center;
   padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); }
-#ajustes .caja { background: var(--fondo); border: 2px solid var(--borde); border-radius: 16px; width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-#ajustes .acab { display: flex; align-items: center; padding: 12px 12px 6px 18px; }
-#ajustes .acab b { flex: 1; font-size: 1.3rem; }
-#ajustes .acuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; -webkit-overflow-scrolling: touch; }
-#ajustes h2 { margin: 14px 4px 6px; }
-#ajustes .nota { color: var(--suave); font-size: .85rem; margin: 2px 4px 6px; }
-#ajustes input[type=range] { width: 100%; height: 36px; accent-color: var(--acento); margin: 4px 0; }
-#ajustes input[type=search] { width: 100%; min-height: 44px; font: inherit; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 12px; margin-bottom: 6px; }
+.modal .caja { background: var(--fondo); border: 2px solid var(--borde); border-radius: 16px; width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.modal .acab { display: flex; align-items: center; padding: 12px 12px 6px 18px; }
+.modal .acab b { flex: 1; font-size: 1.3rem; }
+.modal .acuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; -webkit-overflow-scrolling: touch; }
+.modal h2 { margin: 14px 4px 6px; }
+.modal .nota { color: var(--suave); font-size: .85rem; margin: 2px 4px 6px; }
+.modal input[type=range] { width: 100%; height: 36px; accent-color: var(--acento); margin: 4px 0; }
+.modal input[type=search] { width: 100%; min-height: 44px; font: inherit; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 12px; margin-bottom: 6px; }
 #marcas { max-height: 38vh; overflow-y: auto; border: 2px solid var(--borde); border-radius: 12px; background: var(--tarjeta); padding: 0 10px; }
 /* interruptor (sí/no siempre con interruptor, nunca con casilla) */
 label.calarma { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 2px; font-weight: 700; color: var(--texto); cursor: pointer; }
@@ -110,6 +110,16 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
   padding: 1px 6px; font: 800 13px "Nunito", sans-serif; color: var(--texto); white-space: nowrap; }
 .mk.b { background: var(--verde); border-color: var(--verde); color: #fff; }
 .yo { width: 16px; height: 16px; border-radius: 50%; background: #3584e4; border: 3px solid #fff; box-shadow: 0 0 0 2px #3584e4; }
+/* ubicación: fila de ajustes, resultados del buscador y aviso «buscando en otro sitio» */
+button.filaj { display: block; width: 100%; text-align: left; margin: 4px 0; min-height: 48px; padding: 6px 14px; }
+button.filaj small { display: block; color: var(--suave); font-weight: 600; }
+button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 14px; font-weight: 600; overflow-wrap: anywhere; }
+.buscar { display: flex; margin-bottom: 8px; }
+.buscar input { flex: 1; min-width: 0; min-height: 48px; font: inherit; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 12px; margin-right: 8px; }
+.otro { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 14px; font-weight: 800; }
+.otro span { min-width: 0; overflow-wrap: anywhere; }
+.otro button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin-left: 8px; }
+.cab button.icono.lupa svg { width: 24px; height: 24px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -119,8 +129,10 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
     <h1><img src="/logo.svg" alt=""><span data-t="app">Gasolineras</span></h1>
     <span class="hora" id="hora"></span>
     <button id="bvista" data-t="mapa">Mapa</button>
+    <button id="blupa" class="icono lupa" data-t-aria="otro_sitio" data-t-title="otro_sitio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
     <button id="bajus" class="icono" data-t-aria="ajustes" data-t-title="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div class="isla otro" id="otro" hidden><span id="otrot"></span><button id="botro" data-t-aria="volver_ubic" aria-label="×">×</button></div>
   <div class="chips" id="chips"></div>
   <div class="isla" id="opciones">
     <div class="rtxt" id="rtxt">Radio: 12 km</div>
@@ -132,9 +144,11 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
   <div id="vmapa" hidden><div id="ficha"></div><div id="mapa"></div></div>
   <div class="pie" id="pie"></div>
 </main>
-<div id="ajustes" hidden><div class="caja" role="dialog" aria-modal="true">
+<div id="ajustes" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
   <div class="acab"><b data-t="ajustes">Ajustes</b><button id="acerrar" data-t="cerrar">Cerrar</button></div>
   <div class="acuerpo">
+    <h2 data-t="aj_ubic">Ubicación</h2>
+    <div id="ubic"></div>
     <h2 data-t="aj_radio">Radio de búsqueda</h2>
     <div class="rtxt" id="artxt"></div>
     <input type="range" id="radio" min="1" max="50" step="1" value="12">
@@ -147,6 +161,22 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
     <label class="calarma"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" id="media"></label>
   </div>
 </div></div>
+<div id="gps" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
+  <div class="acab"><b data-t="gps_pregunta">¿Usar el GPS?</b></div>
+  <div class="acuerpo">
+    <div class="nota" data-t="gps_nota"></div>
+    <button class="primario filaj" id="gsi" data-t="gps_si"></button>
+    <button class="filaj" id="gno" data-t="gps_no"></button>
+  </div>
+</div></div>
+<div id="buscador" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
+  <div class="acab"><b id="btitulo"></b><button id="bcerrar" data-t="cerrar">Cerrar</button></div>
+  <div class="acuerpo">
+    <form class="buscar" id="bform"><input type="search" id="bq" data-t-placeholder="lugar_ph" autocomplete="off"><button class="primario" id="bgo" data-t="buscar"></button></form>
+    <div class="nota" id="bnota"></div>
+    <div id="bres"></div>
+  </div>
+</div></div>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/textos.js"></script>
 <script>
@@ -154,7 +184,7 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
 // Letra grande de Android: zoom CSS solo en los bloques que NO son el mapa (el zoom sobre un ancestro de Leaflet
 // descoloca toques y arrastres). Como en Recordatorios: tope 1,3 y nunca menos de 300 px de ancho útil.
 let Z = 1;
-const ZOOM_SEL = ".cab, .chips, .isla, #msg, #vlista, #ficha, .pie, #ajustes .caja";
+const ZOOM_SEL = ".cab, .chips, .isla, #msg, #vlista, #ficha, .pie, .modal .caja";
 function ponerZoom() {
   let z = 1;
   try { const e = Math.min(1.3, Number(window.Gas.escala()) || 1); if (e > 1.01) z = e; } catch (e) {}
@@ -199,6 +229,7 @@ const listaComb = () => [0, 1, 2, 3, 4, ...S.extras.slice().sort((a, b) => a - b
 let MEDIA = null;
 
 window.alNativo = function (m) {
+  if (m.tipo === "lugares") { pintaLugares(m); return; }
   // si se cambia de combustible o de radio deprisa, las respuestas pueden llegar desordenadas: se ignoran las viejas
   if (m.tipo === "datos" && (m.comb !== S.comb || m.radio !== S.radio)) return;
   if (m.tipo === "cargando") { S.cargando = true; muestraMsg(null); }
@@ -208,13 +239,17 @@ window.alNativo = function (m) {
     S.cargando = false; S.datos = null;
     if (m.tipo === "sinPermiso") muestraMsg(tr("sin_permiso"),
       [[tr("reintentar"), () => Gas.reintentar()], [tr("ajustes_app"), () => Gas.ajustes()]]);
+    else if (m.tipo === "sinSitio") muestraMsg(tr("sin_sitio"), [[tr("elegir_sitio"), () => abreBuscador("sitio")]]);
     else if (m.tipo === "sinUbicacion") muestraMsg(tr("sin_ubic"), [[tr("reintentar"), () => cargar(false)]]);
     else muestraMsg(m.mensaje || tr("error"), [[tr("reintentar"), () => cargar(true)]]);
   }
   pinta();
 };
 window.atras = function () {
+  if (!$("gps").hidden) return true;   // la pregunta del primer arranque hay que contestarla
+  if (!$("buscador").hidden) { cierraBuscador(); return true; }
   if (!$("ajustes").hidden) { cierraAjustes(); return true; }
+  if (S.otro) { quitaOtro(); return true; }
   if (S.vista !== "mapa") return false;
   if ($("ficha").dataset.id) { delete $("ficha").dataset.id; fichaVacia(); return true; }
   S.vista = "lista"; guarda("vista", S.vista); pinta(); return true;
@@ -317,6 +352,7 @@ function pinta() {
   $("oprecio").classList.toggle("on", S.orden === "precio"); $("odist").classList.toggle("on", S.orden === "distancia");
   const l = visibles();
   MEDIA = S.media && l.length ? l.reduce((t, g) => t + g.p, 0) / l.length : null;
+  $("otro").hidden = !S.otro; if (S.otro) $("otrot").textContent = tr("buscando_en", S.otro.n);
   $("rtxt").textContent = tr("radio", S.radio) + (S.datos ? " · " + tr("n_gas", l.length) : S.cargando ? " · " + tr("buscando") : "");
   $("pie").textContent = S.cargando ? tr("cargando") : S.fecha ? tr("pie", S.fecha, S.sinRed) : "";
   const hm = /(\d{1,2}):(\d{2})/.exec(S.fecha || "");   // solo la hora; la fecha completa sigue en el pie
@@ -386,6 +422,65 @@ function pintaChips() {
     c.appendChild(b);
   });
 }
+// ---- ubicación: GPS o sitio predeterminado, y buscar en otro sitio ----
+let C = { gps: true, decidido: true, sitio: null };
+try { C = JSON.parse(Gas.config()); } catch (e) {}
+let modoBusca = "sitio";   // "sitio" = fija el predeterminado; "otro" = busca temporalmente en otro sitio
+function abreBuscador(modo) {
+  modoBusca = modo;
+  $("btitulo").textContent = tr(modo === "sitio" ? "elegir_sitio" : "otro_sitio");
+  $("bq").value = ""; $("bres").innerHTML = ""; $("bnota").textContent = tr("lugar_ayuda");
+  $("bgo").disabled = false; $("buscador").hidden = false; $("bq").focus();
+}
+function cierraBuscador() {
+  $("buscador").hidden = true;
+  // sin sitio predeterminado y sin GPS no hay nada que buscar: se avisa en la lista
+  if (modoBusca === "sitio" && !C.sitio && !C.gps && $("ajustes").hidden) cargar(false);
+}
+$("bform").onsubmit = e => {
+  e.preventDefault();
+  const q = $("bq").value.trim();
+  if (!q || $("bgo").disabled) return;
+  $("bgo").disabled = true; $("bnota").textContent = tr("buscando"); $("bres").innerHTML = "";
+  Gas.buscarLugar(q);
+};
+function pintaLugares(m) {
+  $("bgo").disabled = false;
+  const r = $("bres"); r.innerHTML = "";
+  if (m.error) { $("bnota").textContent = tr("lugar_red"); return; }
+  $("bnota").textContent = m.lista.length ? "" : tr("lugar_nada");
+  m.lista.forEach(l => {
+    const b = document.createElement("button"); b.className = "res"; b.textContent = l.n;
+    b.onclick = () => eligeLugar(l); r.appendChild(b);
+  });
+}
+function eligeLugar(l) {
+  $("buscador").hidden = true;
+  if (modoBusca === "sitio") {
+    C.sitio = l.n; Gas.fijarSitio(l.n, l.lat, l.lon); pintaUbic();
+    if (!C.gps) { if (!$("ajustes").hidden) sucio = true; else cargar(false); }   // se busca alrededor del nuevo sitio
+  } else {
+    S.otro = { n: l.n, lat: l.lat, lon: l.lon }; Gas.fijarOtro(l.lat, l.lon); cargar(false);
+  }
+}
+function quitaOtro() { S.otro = null; Gas.fijarOtro(NaN, NaN); cargar(false); }
+$("blupa").onclick = () => abreBuscador("otro");
+$("botro").onclick = quitaOtro;
+$("bcerrar").onclick = cierraBuscador;
+$("buscador").onclick = e => { if (e.target === $("buscador")) cierraBuscador(); };
+$("gsi").onclick = () => { C.gps = C.decidido = true; Gas.ponerGps(true); $("gps").hidden = true; cargar(false); };
+$("gno").onclick = () => { C.gps = false; C.decidido = true; Gas.ponerGps(false); $("gps").hidden = true; abreBuscador("sitio"); };
+// ajustes: interruptor del GPS y fila del sitio predeterminado
+function pintaUbic() {
+  const u = $("ubic"); u.innerHTML = "";
+  u.appendChild(interruptor(tr("usar_gps"), C.gps, on => {
+    C.gps = on; Gas.ponerGps(on); sucio = true;   // al activarlo, Kotlin pide el permiso
+    if (!on && !C.sitio) abreBuscador("sitio");
+  }));
+  const b = document.createElement("button"); b.className = "filaj";
+  b.innerHTML = esc(tr("sitio_pred")) + "<small>" + esc(C.sitio || tr("sin_sitio_corto")) + "</small>";
+  b.onclick = () => abreBuscador("sitio"); u.appendChild(b);
+}
 // ---- ventana de ajustes ----
 let sucio = false;   // algo que cambia los datos (marcas, combustibles) se ha tocado: se recarga al cerrar
 function interruptor(texto, on, f) {
@@ -404,7 +499,7 @@ function pintaMarcas() {
   })));
 }
 function abreAjustes() {
-  sucio = false;
+  sucio = false; pintaUbic();
   $("artxt").textContent = tr("radio", S.radio); $("radio").value = S.radio;
   $("media").checked = S.media;
   const e = $("extras"); e.innerHTML = "";
@@ -437,7 +532,8 @@ $("oprecio").onclick = () => { S.orden = "precio"; guarda("orden", S.orden); pin
 $("odist").onclick = () => { S.orden = "distancia"; guarda("orden", S.orden); pinta(); };
 $("solo").onchange = e => { S.solo = e.target.checked; guarda("solo", S.solo); pinta(); };
 $("bvista").onclick = () => { S.vista = S.vista === "mapa" ? "lista" : "mapa"; guarda("vista", S.vista); pinta(); };
-traducirPagina(); pinta(); cargar(false);
+traducirPagina(); pinta();
+if (C.decidido) cargar(false); else $("gps").hidden = false;   // primer arranque: antes de nada, «¿Usar el GPS?»
 // al volver a la app tras más de 30 min en segundo plano, se vuelve a cargar (Datos.obtener baja precios nuevos si los guardados son viejos)
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !S.cargando && S.recibido && Date.now() - S.recibido > 30 * 60 * 1000) cargar(false);
