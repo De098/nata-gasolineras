@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Carburant pas cher</string>
+    <string name="nombre">Nata Carburant</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Carburant</string>
     <string name="w_nombre_baratas">Les 3 moins chères</string>
     <string name="w_desc_baratas">Les trois stations les moins chères autour de vous. Touchez-en une pour l\'itinéraire.</string>
     <string name="w_titulo">3 moins chères · %1$s</string>

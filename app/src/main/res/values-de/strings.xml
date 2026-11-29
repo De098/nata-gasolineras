@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Günstig tanken</string>
+    <string name="nombre">Nata Tanken</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Nata Tanken</string>
     <string name="w_nombre_baratas">Die 3 günstigsten</string>
     <string name="w_desc_baratas">Die drei günstigsten Tankstellen in deiner Nähe. Tippe auf eine, um dorthin zu navigieren.</string>
     <string name="w_titulo">Die 3 günstigsten · %1$s</string>

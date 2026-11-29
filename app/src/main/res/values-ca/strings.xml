@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Benzineres</string>
+    <string name="nombre">Nata Benzineres</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Benzineres</string>
     <string name="w_nombre_baratas">Les 3 més barates</string>
     <string name="w_desc_baratas">Les tres benzineres més barates a prop teu; toca’n una per veure com arribar-hi</string>
     <string name="w_titulo">Les 3 més barates · %1$s</string>

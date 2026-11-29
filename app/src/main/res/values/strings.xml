@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Cheap Fuel</string>
+    <string name="nombre">Nata Fuel</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Nata Fuel</string>
     <string name="w_nombre_baratas">3 cheapest</string>
     <string name="w_desc_baratas">The three cheapest petrol stations near you. Tap one for directions.</string>
     <string name="w_titulo">3 cheapest · %1$s</string>
