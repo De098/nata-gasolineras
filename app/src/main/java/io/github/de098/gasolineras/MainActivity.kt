@@ -39,7 +39,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var pidiendo = false                  // el diálogo de permiso está en pantalla
-    private var otro: Pair<Double, Double>? = null   // «buscar en otro sitio» (temporal)
+    @Volatile private var otro: Pair<Double, Double>? = null   // «buscar en otro sitio» (temporal)
     private var ultima: Triple<Int, Int, Boolean>? = null   // (combustible, radio, forzar) de la última carga
 
     private inner class Puente {

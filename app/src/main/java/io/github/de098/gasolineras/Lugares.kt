@@ -24,8 +24,8 @@ object Lugares {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Si ya se contestó a «¿Usar el GPS?» (quien ya tenía concedido el permiso de antes no vuelve a verlo). */
-    fun decidido(c: Context) = prefs(c).contains("gps_usar") || Ubicacion.tienePermiso(c)
+    /** Si ya se contestó a «¿Usar el GPS?» (sale una vez a todos, también a quien venía de antes). */
+    fun decidido(c: Context) = prefs(c).contains("gps_usar")
 
     fun usaGps(c: Context) = prefs(c).getBoolean("gps_usar", true)
 
