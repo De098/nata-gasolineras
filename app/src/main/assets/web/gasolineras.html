@@ -52,10 +52,18 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
 .vsmedia, .merece { color: var(--suave); font-size: .8rem; font-weight: 700; }
 .merece.si { color: var(--verde); }
-details.mas > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--suave); font-size: 1.05rem; margin: 10px 4px 0; list-style: none; }
-details.mas > summary::-webkit-details-marker { display: none; }
-details.mas > summary::after { content: "▾"; margin-left: 8px; transition: transform .18s; }
-details.mas[open] > summary::after { transform: rotate(180deg); }
+/* ajustes: cada apartado es un desplegable cerrado (tarjeta con flecha) */
+details.sec { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; margin: 8px 0; }
+details.sec > summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; padding: 6px 14px; font-weight: 800; font-size: 1.05rem; list-style: none; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary > span { flex: 1; min-width: 0; }
+details.sec > summary small { display: block; color: var(--suave); font-weight: 600; font-size: .85rem; overflow-wrap: anywhere; }
+details.sec > summary::after { content: "▾"; margin-left: 8px; color: var(--suave); transition: transform .18s; }
+details.sec[open] > summary::after { transform: rotate(180deg); }
+details.sec > .dentro { padding: 0 12px 10px; }
+.combx { display: flex; align-items: center; min-height: 44px; padding: 2px 2px 2px 4px; font-weight: 700; }
+.combx span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.combx button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin-left: 8px; }
 .campo { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 2px; font-weight: 700; }
 .campo > span { flex: 1; min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }
 .campo input { width: 84px; flex: none; min-height: 44px; font: inherit; text-align: right; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 10px; }
@@ -70,7 +78,6 @@ details.mas[open] > summary::after { transform: rotate(180deg); }
 .modal .nota { color: var(--suave); font-size: .85rem; margin: 2px 4px 6px; }
 .modal input[type=range] { width: 100%; height: 36px; accent-color: var(--acento); margin: 4px 0; }
 .modal input[type=search] { width: 100%; min-height: 44px; font: inherit; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 12px; margin-bottom: 6px; }
-#marcas { max-height: 38vh; overflow-y: auto; border: 2px solid var(--borde); border-radius: 12px; background: var(--tarjeta); padding: 0 10px; }
 /* interruptor (sí/no siempre con interruptor, nunca con casilla) */
 label.calarma { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 2px; font-weight: 700; color: var(--texto); cursor: pointer; }
 label.calarma > span { flex: 1; min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }
@@ -156,26 +163,30 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 <div id="ajustes" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
   <div class="acab"><b data-t="ajustes">Ajustes</b><button id="acerrar" data-t="cerrar">Cerrar</button></div>
   <div class="acuerpo">
-    <h2 data-t="aj_ubic">Ubicación</h2>
-    <div id="ubic"></div>
-    <h2 data-t="aj_radio">Radio de búsqueda</h2>
-    <div class="rtxt" id="artxt"></div>
-    <input type="range" id="radio" min="1" max="50" step="1" value="12">
-    <h2 data-t="aj_mas">Más combustibles</h2>
-    <div id="extras"></div>
-    <h2 data-t="aj_marcas">Marcas</h2>
-    <input type="search" id="busca" data-t-placeholder="buscar_marca" autocomplete="off">
-    <div id="marcas"></div>
-    <h2 data-t="aj_media_h">Comparar precios</h2>
-    <label class="calarma"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" id="media"></label>
-    <details class="mas"><summary data-t="aj_mas_op">Más opciones</summary>
+    <details class="sec"><summary><span data-t="aj_ubic">Ubicación</span></summary><div class="dentro" id="ubic"></div></details>
+    <details class="sec"><summary><span><span data-t="aj_radio">Radio de búsqueda</span><small id="artxt"></small></span></summary><div class="dentro">
+      <input type="range" id="radio" min="1" max="50" step="1" value="12">
+    </div></details>
+    <details class="sec"><summary><span data-t="aj_comb">Combustibles</span></summary><div class="dentro">
+      <div id="extras"></div>
+      <button class="filaj" id="baddc">＋ <span data-t="anadir_comb">Añadir combustible</span></button>
+    </div></details>
+    <details class="sec"><summary><span data-t="aj_media_h">Comparar</span></summary><div class="dentro">
+      <label class="calarma"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" id="media"></label>
       <label class="calarma"><span data-t="merece">¿Merece la pena ir?</span><input type="checkbox" id="merece"></label>
       <div class="nota" data-t="merece_nota"></div>
       <div id="mcampos" hidden>
         <label class="campo"><span data-t="merece_cons"></span><input id="mcons" inputmode="decimal" autocomplete="off"></label>
         <label class="campo"><span data-t="merece_lit"></span><input id="mlit" inputmode="decimal" autocomplete="off"></label>
       </div>
-    </details>
+    </div></details>
+  </div>
+</div></div>
+<div id="addc" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
+  <div class="acab"><b data-t="aj_mas">Más combustibles</b><button id="ccerrar" data-t="cerrar">Cerrar</button></div>
+  <div class="acuerpo">
+    <input type="search" id="cq" data-t-placeholder="buscar_comb" autocomplete="off">
+    <div id="cres"></div>
   </div>
 </div></div>
 <div id="gps" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
@@ -232,7 +243,7 @@ function ls(k, d) { try { const v = localStorage.getItem("g_" + k); return v ===
 function guarda(k, v) { try { localStorage.setItem("g_" + k, JSON.stringify(v)); } catch (e) {} }
 const NEXTRA = 15;   // combustibles poco comunes (índices 5-19; mismo orden que Datos.EXTRA)
 const S = { comb: ls("comb", 0), radio: ls("radio", 12), orden: ls("orden", "precio"), solo: ls("solo", false),
-  extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), ocultas: new Set(ls("ocultas", [])), media: ls("media", false),
+  extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), media: ls("media", false),
   merece: ls("merece", false), cons: ls("cons", 6), litros: ls("litros", 40),
   vista: ls("vista", "lista"), favs: new Set(ls("favs", [])), ruta: null, datos: null, fecha: "", sinRed: false, cargando: false, abierta: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -252,10 +263,9 @@ const fk = k => tr("km_fmt", k);
 
 function cargar(forzar) {
   S.cargando = true; pinta();
-  Gas.cargar(S.comb, S.radio, !!forzar, JSON.stringify([...S.ocultas]), nombreComb(S.comb));
+  Gas.cargar(S.comb, S.radio, !!forzar, nombreComb(S.comb));
 }
 const nombreComb = i => i < 5 ? tr("c" + i) : tr("xn", i - 5);
-const normMarca = r => String(r || "").trim().replace(/\s+/g, " ").toUpperCase();
 const listaComb = () => [0, 1, 2, 3, 4, ...S.extras.slice().sort((a, b) => a - b)];
 let MEDIA = null;
 let REF = null;   // gasolinera de referencia de «¿Merece la pena ir?» (la más cerca o la de menos desvío)
@@ -574,37 +584,53 @@ function pintaUbic() {
   b.onclick = () => abreBuscador("sitio"); u.appendChild(b);
 }
 // ---- ventana de ajustes ----
-let sucio = false;   // algo que cambia los datos (marcas, combustibles) se ha tocado: se recarga al cerrar
+let sucio = false;   // algo que cambia los datos (combustibles, ubicación) se ha tocado: se recarga al cerrar
 function interruptor(texto, on, f) {
   const l = document.createElement("label"); l.className = "calarma";
   const sp = document.createElement("span"); sp.textContent = texto;
   const i = document.createElement("input"); i.type = "checkbox"; i.checked = on; i.onchange = () => f(i.checked);
   l.appendChild(sp); l.appendChild(i); return l;
 }
-let marcasLista = [];
-function pintaMarcas() {
-  const q = normMarca($("busca").value), c = $("marcas"); c.innerHTML = "";
-  const f = marcasLista.filter(m => !q || m.indexOf(q) >= 0);
-  if (!f.length) { const d = document.createElement("div"); d.className = "nota"; d.textContent = tr("sin_marcas"); c.appendChild(d); return; }
-  f.forEach(m => c.appendChild(interruptor(bonito(m), !S.ocultas.has(m), on => {
-    on ? S.ocultas.delete(m) : S.ocultas.add(m); guarda("ocultas", [...S.ocultas]); sucio = true;
-  })));
+// combustibles poco comunes: los añadidos salen con × y el resto se añade desde una ventana con buscador
+const sinTilde = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function cambiaExtra(i, on) {
+  S.extras = S.extras.filter(x => x !== i); if (on) S.extras.push(i);
+  guarda("extras", S.extras); sucio = true;
+  if (S.comb >= 5 && S.extras.indexOf(S.comb) < 0) { S.comb = 0; guarda("comb", 0); }   // si se quita el elegido, vuelve al primero
+  pintaChips(); pinta(); pintaExtras();
 }
+function pintaExtras() {
+  const e = $("extras"); e.innerHTML = "";
+  S.extras.slice().sort((a, b) => a - b).forEach(i => {
+    const d = document.createElement("div"); d.className = "combx";
+    const sp = document.createElement("span"); sp.textContent = nombreComb(i);
+    const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", tr("quitar") + " " + nombreComb(i));
+    x.onclick = () => cambiaExtra(i, false);
+    d.appendChild(sp); d.appendChild(x); e.appendChild(d);
+  });
+}
+function pintaAddc() {
+  const q = sinTilde($("cq").value.trim()), r = $("cres"); r.innerHTML = "";
+  const l = [];
+  for (let k = 0; k < NEXTRA; k++) if (S.extras.indexOf(5 + k) < 0 && (!q || sinTilde(tr("xn", k)).indexOf(q) >= 0)) l.push(5 + k);
+  if (!l.length) { const d = document.createElement("div"); d.className = "nota"; d.textContent = tr("sin_comb_res"); r.appendChild(d); return; }
+  l.forEach(i => {
+    const b = document.createElement("button"); b.className = "res"; b.textContent = nombreComb(i);
+    b.onclick = () => { $("addc").hidden = true; cambiaExtra(i, true); }; r.appendChild(b);
+  });
+}
+$("baddc").onclick = () => { $("cq").value = ""; pintaAddc(); $("addc").hidden = false; };
+$("cq").oninput = pintaAddc;
+$("ccerrar").onclick = () => { $("addc").hidden = true; };
+$("addc").onclick = e => { if (e.target === $("addc")) $("addc").hidden = true; };
 function abreAjustes() {
   sucio = false; pintaUbic();
   $("artxt").textContent = tr("radio", S.radio); $("radio").value = S.radio;
   $("media").checked = S.media;
   $("merece").checked = S.merece; $("mcampos").hidden = !S.merece;
   $("mcons").value = String(S.cons).replace(".", ","); $("mlit").value = String(S.litros).replace(".", ",");
-  const e = $("extras"); e.innerHTML = "";
-  for (let k = 0; k < NEXTRA; k++) e.appendChild(interruptor(tr("xn", k), S.extras.indexOf(5 + k) >= 0, on => {
-    const i = 5 + k; S.extras = S.extras.filter(x => x !== i); if (on) S.extras.push(i);
-    guarda("extras", S.extras); sucio = true;
-    if (S.comb >= 5 && S.extras.indexOf(S.comb) < 0) { S.comb = 0; guarda("comb", 0); }   // si se apaga el elegido, vuelve al primero
-    pintaChips(); pinta();
-  }));
-  try { marcasLista = JSON.parse(Gas.marcas()); } catch (x) { marcasLista = []; }
-  $("busca").value = ""; pintaMarcas();
+  pintaExtras();
+  $("ajustes").querySelectorAll("details.sec").forEach(d => d.open = false);   // todo plegado al abrir
   $("ajustes").hidden = false; $("ajustes").querySelector(".acuerpo").scrollTop = 0;
 }
 function cierraAjustes() {
@@ -615,7 +641,6 @@ function cierraAjustes() {
 $("bajus").onclick = abreAjustes;
 $("acerrar").onclick = cierraAjustes;
 $("ajustes").onclick = e => { if (e.target === $("ajustes")) cierraAjustes(); };
-$("busca").oninput = pintaMarcas;
 $("merece").onchange = e => { S.merece = e.target.checked; guarda("merece", S.merece); $("mcampos").hidden = !S.merece; pinta(); };
 // campo numérico con coma o punto, limitado a [min, max]; si no vale, vuelve al valor guardado
 function campoNum(id, clave, min, max) {

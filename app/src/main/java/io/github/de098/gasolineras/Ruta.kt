@@ -52,8 +52,8 @@ object Ruta {
         } finally { con.disconnect() }
     }
 
-    /** Las que venden ese combustible a menos del desvío máximo de la línea (marcas ocultas fuera). Sin orden. */
-    fun filtrar(lista: List<Est>, c: Camino, comb: Int, ocultas: Set<String>): List<EnCamino> {
+    /** Las que venden ese combustible a menos del desvío máximo de la línea Sin orden. */
+    fun filtrar(lista: List<Est>, c: Camino, comb: Int): List<EnCamino> {
         val d = c.desvioKm
         val n = c.lat.size
         // caja envolvente de la ruta ampliada con el desvío: descarta casi todas sin más cuentas
@@ -63,7 +63,6 @@ object Ruta {
         val res = ArrayList<EnCamino>()
         for (e in lista) {
             if (e.precios[comb] <= 0 || e.lat !in minLat..maxLat || e.lon !in minLon..maxLon) continue
-            if (ocultas.isNotEmpty() && Datos.marca(e.rotulo) in ocultas) continue
             // plano equirectangular centrado en la gasolinera: x e y en km
             val kx = 111.32 * cos(Math.toRadians(e.lat)); val ky = 111.19
             var mejor2 = Double.MAX_VALUE; var kmMejor = 0.0

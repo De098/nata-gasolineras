@@ -40,21 +40,6 @@ object Datos {
     /** Nombre largo del combustible (95, 98, diésel, diésel+, GLP) en el idioma del móvil. */
     fun nombre(i: Int): String = s(listOf(R.string.comb0, R.string.comb1, R.string.comb2, R.string.comb3, R.string.comb4)[i])
 
-    /** Marca normalizada (sin mayúsculas ni espacios de más): «Repsol » y «REPSOL» son la misma. */
-    fun marca(r: String): String = r.trim().replace(Regex("\\s+"), " ").uppercase()
-
-    /** Marcas ocultas guardadas por la página (ya normalizadas). */
-    fun ocultas(c: Context): Set<String> {
-        val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
-        val oc = HashSet<String>()
-        try { val a = JSONArray(p.getString("ocultas", "[]")); for (i in 0 until a.length()) oc += a.getString(i) } catch (_: Exception) {}
-        return oc
-    }
-
-    /** Marcas distintas de los datos guardados, ordenadas. */
-    fun marcas(c: Context): List<String> =
-        (guardados(c)?.lista ?: emptyList()).map { marca(it.rotulo) }.filter { it.isNotEmpty() }.distinct().sorted()
-
     // Context de la aplicación, guardado para poder traducir en este object (que no recibe Context en todas sus funciones)
     private var ctx: Context? = null
     fun iniciar(c: Context) { ctx = c.applicationContext }
@@ -205,11 +190,10 @@ object Datos {
     }
 
     /** Las del radio que venden ese combustible, por precio (y a igual precio, la más cercana). */
-    fun cercanas(lista: List<Est>, lat: Double, lon: Double, comb: Int, radioKm: Double,
-                 ocultas: Set<String> = emptySet()): List<Cerca> {
+    fun cercanas(lista: List<Est>, lat: Double, lon: Double, comb: Int, radioKm: Double): List<Cerca> {
         val dLat = radioKm / 111.0   // caja previa barata antes del haversine
         return lista.asSequence()
-            .filter { it.precios[comb] > 0 && (ocultas.isEmpty() || marca(it.rotulo) !in ocultas) && abs(it.lat - lat) <= dLat }
+            .filter { it.precios[comb] > 0 && abs(it.lat - lat) <= dLat }
             .map { Cerca(it, distancia(lat, lon, it.lat, it.lon), it.precios[comb]) }
             .filter { it.km <= radioKm }
             .sortedWith(compareBy<Cerca> { it.precio }.thenBy { it.km })

@@ -46,17 +46,13 @@ class MainActivity : Activity() {
     private inner class Puente {
         /** Calcula y devuelve (con alNativo) las gasolineras del radio. */
         @JavascriptInterface
-        fun cargar(comb: Int, radio: Int, forzar: Boolean, ocultas: String, nombreComb: String) {
+        fun cargar(comb: Int, radio: Int, forzar: Boolean, nombreComb: String) {
             ultima = Triple(comb, radio, forzar)
             // se guardan también para el widget (que no pasa por la página)
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("comb", comb).putInt("radio", radio)
-                .putString("ocultas", ocultas).putString("comb_nombre", nombreComb).apply()
+                .remove("ocultas").putString("comb_nombre", nombreComb).apply()   // «ocultas»: de la 0.4, ya no se usa
             runOnUiThread { arrancar() }
         }
-
-        /** Marcas (normalizadas, ordenadas) de los últimos datos guardados, como JSON. */
-        @JavascriptInterface
-        fun marcas(): String = JSONArray(Datos.marcas(this@MainActivity)).toString()
 
         /** Ajustes de ubicación como JSON: usar GPS, si ya se decidió y nombre del sitio predeterminado. */
         @JavascriptInterface
@@ -251,7 +247,7 @@ class MainActivity : Activity() {
     /** Gasolineras del radio alrededor de un punto cualquiera (GPS, sitio predeterminado u otro sitio). */
     private fun buscarEn(lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) = enHilo {
         val r = Datos.obtener(this, forzar)
-        val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble(), Datos.ocultas(this))
+        val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble())
         val ahora = LocalDateTime.now()
         val a = JSONArray()
         for (g in cerca) a.put(fila(g.e, g.km, g.precio, ahora))
@@ -265,7 +261,7 @@ class MainActivity : Activity() {
         val r = Datos.obtener(this, forzar)
         val ahora = LocalDateTime.now()
         val a = JSONArray()
-        for (g in Ruta.filtrar(r.lista, cam, comb, Datos.ocultas(this))) a.put(fila(g.e, g.km, g.precio, ahora).put("dv", g.desvio))
+        for (g in Ruta.filtrar(r.lista, cam, comb)) a.put(fila(g.e, g.km, g.precio, ahora).put("dv", g.desvio))
         val trazo = JSONArray()
         for (i in cam.lat.indices) trazo.put(JSONArray().put(Math.round(cam.lat[i] * 1e5) / 1e5).put(Math.round(cam.lon[i] * 1e5) / 1e5))
         js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", cam.lat[0]).put("lon", cam.lon[0])
