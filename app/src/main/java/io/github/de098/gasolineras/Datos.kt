@@ -17,7 +17,7 @@ import kotlin.math.*
 class ErrorUsuario(mensaje: String) : Exception(mensaje)
 
 class Est(val id: String, val rotulo: String, val dir: String, val loc: String, val horario: String,
-          val lat: Double, val lon: Double, val precios: DoubleArray)   // precios: 95, 98, diésel, diésel+, GLP (0 = no vende)
+          val lat: Double, val lon: Double, val venta: String, val precios: DoubleArray)   // venta: «Tipo Venta» (P público, R restringido); precios: los 5 de siempre (95, 98, diésel, diésel+, GLP) y luego los poco comunes, en el orden de TODAS (0 = no vende)
 
 class Cerca(val e: Est, val km: Double, val precio: Double)
 
@@ -31,8 +31,29 @@ object Datos {
     private const val URL_API = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
     private const val VIGENCIA = 30L * 60 * 1000   // 30 minutos
     val CLAVES = listOf("Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A", "Precio Gasoleo Premium", "Precio Gases licuados del petróleo")
+    /** Combustibles poco comunes (índices 5 en adelante, en este orden: la página usa los mismos números). */
+    val EXTRA = listOf("Precio Adblue", "Precio Gasoleo B", "Precio Diésel Renovable", "Precio Gasolina 95 E5 Premium",
+        "Precio Gas Natural Comprimido", "Precio Gas Natural Licuado", "Precio Biogas Natural Comprimido", "Precio Biogas Natural Licuado",
+        "Precio Biodiesel", "Precio Gasolina 95 E10", "Precio Gasolina 98 E10", "Precio Hidrogeno", "Precio Gasolina 95 E85",
+        "Precio Bioetanol", "Precio Gasolina Renovable")
+    val TODAS = CLAVES + EXTRA
     /** Nombre largo del combustible (95, 98, diésel, diésel+, GLP) en el idioma del móvil. */
     fun nombre(i: Int): String = s(listOf(R.string.comb0, R.string.comb1, R.string.comb2, R.string.comb3, R.string.comb4)[i])
+
+    /** Marca normalizada (sin mayúsculas ni espacios de más): «Repsol » y «REPSOL» son la misma. */
+    fun marca(r: String): String = r.trim().replace(Regex("\\s+"), " ").uppercase()
+
+    /** Filtros guardados por la página: (mostrar restringidas, marcas ocultas ya normalizadas). */
+    fun filtros(c: Context): Pair<Boolean, Set<String>> {
+        val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
+        val oc = HashSet<String>()
+        try { val a = JSONArray(p.getString("ocultas", "[]")); for (i in 0 until a.length()) oc += a.getString(i) } catch (_: Exception) {}
+        return Pair(p.getBoolean("restr", false), oc)
+    }
+
+    /** Marcas distintas de los datos guardados, ordenadas. */
+    fun marcas(c: Context): List<String> =
+        (guardados(c)?.lista ?: emptyList()).map { marca(it.rotulo) }.filter { it.isNotEmpty() }.distinct().sorted()
 
     // Context de la aplicación, guardado para poder traducir en este object (que no recibe Context en todas sus funciones)
     private var ctx: Context? = null
@@ -46,7 +67,7 @@ object Datos {
 
     private var memoria: Pair<Long, Resultado>? = null   // (cuándo se descargó, datos)
 
-    private fun archivo(c: Context): File { iniciar(c); return File(c.applicationContext.filesDir, "estaciones.json") }
+    private fun archivo(c: Context): File { iniciar(c); return File(c.applicationContext.filesDir, "estaciones2.json").also { File(it.parentFile, "estaciones.json").delete() } }   // v2: con «Tipo Venta» y los combustibles poco comunes; la caché vieja se descarta
 
     /** Datos guardados, sin tocar la red (para el widget). */
     @Synchronized
@@ -64,7 +85,7 @@ object Datos {
             for (i in 0 until a.length()) {
                 val r = a.getJSONArray(i)
                 l += Est(r.getString(0), r.getString(1), r.getString(2), r.getString(3), r.getString(4),
-                    r.getDouble(5), r.getDouble(6), DoubleArray(5) { r.getDouble(7 + it) })
+                    r.getDouble(5), r.getDouble(6), r.getString(7), DoubleArray(TODAS.size) { r.getDouble(8 + it) })
             }
             val p = Pair(j.getLong("t"), Resultado(l, j.optString("fecha"), false))
             memoria = p
@@ -89,19 +110,19 @@ object Datos {
 
     private fun num(s: String): Double = s.trim().replace(',', '.').toDoubleOrNull() ?: 0.0
 
-    /** Estación a partir de los campos leídos; null si no tiene coordenadas o no vende ninguno de los 5 combustibles. */
+    /** Estación a partir de los campos leídos; null si no tiene coordenadas o no vende ninguno de los combustibles. */
     private fun estacion(o: Map<String, String>): Est? {
         val lat = num(o["Latitud"] ?: ""); val lon = num(o["Longitud (WGS84)"] ?: "")
         if (lat == 0.0 && lon == 0.0) return null
-        val pr = DoubleArray(5) { num(o[CLAVES[it]] ?: "") }
+        val pr = DoubleArray(TODAS.size) { num(o[TODAS[it]] ?: "") }
         if (pr.all { it <= 0.0 }) return null
         val loc = (o["Localidad"] ?: "").ifBlank { o["Municipio"] ?: "" }
         return Est(o["IDEESS"] ?: "", (o["Rótulo"] ?: "").trim(), (o["Dirección"] ?: "").trim(), loc.trim(),
-            (o["Horario"] ?: "").trim(), lat, lon, pr)
+            (o["Horario"] ?: "").trim(), lat, lon, (o["Tipo Venta"] ?: "P").trim().uppercase(), pr)
     }
 
     /** Campos del Ministerio que se guardan; el resto se salta sin leerlo. */
-    private val USADOS = setOf("IDEESS", "Rótulo", "Dirección", "Localidad", "Municipio", "Horario", "Latitud", "Longitud (WGS84)") + CLAVES
+    private val USADOS = setOf("IDEESS", "Rótulo", "Dirección", "Localidad", "Municipio", "Horario", "Latitud", "Longitud (WGS84)", "Tipo Venta") + TODAS
 
     /** Valor como texto (el Ministerio da todo como cadena, pero por si viene null o número). */
     private fun cadena(jr: JsonReader): String =
@@ -146,7 +167,7 @@ object Datos {
                                 jr.endObject()
                                 val e = estacion(o) ?: continue
                                 lista += e
-                                val r = JSONArray().put(e.id).put(e.rotulo).put(e.dir).put(e.loc).put(e.horario).put(e.lat).put(e.lon)
+                                val r = JSONArray().put(e.id).put(e.rotulo).put(e.dir).put(e.loc).put(e.horario).put(e.lat).put(e.lon).put(e.venta)
                                 for (p in e.precios) r.put(p)
                                 salida.put(r)
                             }
@@ -184,10 +205,11 @@ object Datos {
     }
 
     /** Las del radio que venden ese combustible, por precio (y a igual precio, la más cercana). */
-    fun cercanas(lista: List<Est>, lat: Double, lon: Double, comb: Int, radioKm: Double): List<Cerca> {
+    fun cercanas(lista: List<Est>, lat: Double, lon: Double, comb: Int, radioKm: Double,
+                 restringidas: Boolean = false, ocultas: Set<String> = emptySet()): List<Cerca> {
         val dLat = radioKm / 111.0   // caja previa barata antes del haversine
         return lista.asSequence()
-            .filter { it.precios[comb] > 0 && abs(it.lat - lat) <= dLat }
+            .filter { it.precios[comb] > 0 && (restringidas || it.venta != "R") && (ocultas.isEmpty() || marca(it.rotulo) !in ocultas) && abs(it.lat - lat) <= dLat }
             .map { Cerca(it, distancia(lat, lon, it.lat, it.lon), it.precios[comb]) }
             .filter { it.km <= radioKm }
             .sortedWith(compareBy<Cerca> { it.precio }.thenBy { it.km })

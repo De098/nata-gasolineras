@@ -36,8 +36,10 @@ object Widgets {
         Datos.iniciar(c)
         val v = RemoteViews(c.packageName, R.layout.w_baratas)
         val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
-        val comb = p.getInt("comb", 0).coerceIn(0, 4)
-        v.setTextViewText(R.id.titulo, Datos.s(R.string.w_titulo, Datos.nombre(comb)))
+        val comb = p.getInt("comb", 0).coerceIn(0, Datos.TODAS.size - 1)
+        // los poco comunes no tienen texto largo en res: la página guarda su nombre ya traducido
+        val nombreComb = if (comb < 5) Datos.nombre(comb) else p.getString("comb_nombre", "") ?: ""
+        v.setTextViewText(R.id.titulo, Datos.s(R.string.w_titulo, nombreComb))
         val abrirApp = PendingIntent.getActivity(c, 9200 + wid,
             Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -49,8 +51,9 @@ object Widgets {
 
         val pos = Ubicacion.guardada(c)
         val datos = Datos.guardados(c)
+        val (restr, ocultas) = Datos.filtros(c)
         val top = if (pos != null && datos != null)
-            Datos.cercanas(datos.lista, pos.first, pos.second, comb, p.getInt("radio", 12).toDouble()).take(3) else emptyList()
+            Datos.cercanas(datos.lista, pos.first, pos.second, comb, p.getInt("radio", 12).toDouble(), restr, ocultas).take(3) else emptyList()
         // cada fila es su propio RemoteViews (los ids internos se repiten)
         v.removeAllViews(R.id.raiz_filas)
         for ((i, g) in top.withIndex()) {

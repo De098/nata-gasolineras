@@ -5,5 +5,6 @@ O Combustível Barato mostra os postos de abastecimento mais baratos no raio que
 • Favoritos no topo, filtro «Só abertos agora» e indicação dos postos abertos 24 horas.
 • Ao tocar num posto, abre a app de mapas que escolher.
 • Widget «Os 3 mais baratos».
+• Nas Definições pode ativar combustíveis pouco comuns (GNC, GNL, hidrogénio, AdBlue…), ocultar as marcas que não quer ver ou mostrar os postos de venda restrita (cooperativas).
 
 Sem conta, sem anúncios e sem rastreio. A sua localização só é usada no telemóvel para calcular distâncias e nunca é enviada. Sem ligação, mostra os últimos preços guardados com a respetiva data. Software livre (GPL-3.0).

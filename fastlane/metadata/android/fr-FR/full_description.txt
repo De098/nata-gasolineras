@@ -5,5 +5,6 @@ Carburant pas cher affiche les stations-service les moins chères dans le rayon 
 • Favoris en haut de liste, filtre « Ouvertes maintenant » et repère pour les stations ouvertes 24h/24.
 • Toucher une station ouvre l'appli de cartes de votre choix.
 • Widget « Les 3 moins chères ».
+• Dans les Paramètres, vous pouvez activer des carburants peu courants (GNV, GNL, hydrogène, AdBlue…), masquer les enseignes que vous ne voulez pas voir ou afficher les stations à vente restreinte (coopératives).
 
 Sans compte, sans pub, sans pistage. Votre position ne sert qu'à calculer les distances sur le téléphone et n'est envoyée nulle part. Sans connexion, l'appli affiche les derniers prix enregistrés avec leur date. Logiciel libre (GPL-3.0).

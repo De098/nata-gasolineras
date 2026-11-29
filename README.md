@@ -11,6 +11,7 @@ se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade
 
 - **Combustibles**: Gasolina 95 y 98, Diésel, Diésel+ y GLP. Orden por precio o distancia, favoritas arriba,
   filtro «Solo abiertas ahora» (interpreta el horario del Ministerio) y etiqueta «24 h».
+- **Ajustes** (ventana en medio): radio, combustibles poco comunes (GNC, GNL, hidrógeno, AdBlue…), ocultar marcas, gasolineras de venta restringida (cooperativas) y comparar con la media de la zona.
 - **Mapa** con Leaflet 1.9.4 (BSD-2, en `assets/web/leaflet/`) y teselas de OpenStreetMap.
 - **Widget** «Las 3 más baratas»; el botón ⟳ del widget descarga en segundo plano. Sin trabajos periódicos.
 - Al pulsar una gasolinera se abre la app de mapas que elijas.

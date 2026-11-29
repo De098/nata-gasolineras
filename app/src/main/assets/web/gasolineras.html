@@ -49,8 +49,29 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .orden button { margin-left: 6px; }
 .orden span { font-weight: 700; margin-right: 4px; }
 .orden button { min-height: 40px; padding: 0 12px; }
+.rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
+.vsmedia { color: var(--suave); font-size: .8rem; font-weight: 700; }
+/* ventana de ajustes: en medio, con el fondo oscurecido */
+#ajustes { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); }
+#ajustes .caja { background: var(--fondo); border: 2px solid var(--borde); border-radius: 16px; width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+#ajustes .acab { display: flex; align-items: center; padding: 12px 12px 6px 18px; }
+#ajustes .acab b { flex: 1; font-size: 1.3rem; }
+#ajustes .acuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; -webkit-overflow-scrolling: touch; }
+#ajustes h2 { margin: 14px 4px 6px; }
+#ajustes .nota { color: var(--suave); font-size: .85rem; margin: 2px 4px 6px; }
+#ajustes input[type=range] { width: 100%; height: 36px; accent-color: var(--acento); margin: 4px 0; }
+#ajustes input[type=search] { width: 100%; min-height: 44px; font: inherit; color: var(--texto); background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; padding: 0 12px; margin-bottom: 6px; }
+#marcas { max-height: 38vh; overflow-y: auto; border: 2px solid var(--borde); border-radius: 12px; background: var(--tarjeta); padding: 0 10px; }
+/* interruptor (sí/no siempre con interruptor, nunca con casilla) */
+label.calarma { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 2px; font-weight: 700; color: var(--texto); cursor: pointer; }
+label.calarma > span { flex: 1; min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }
+label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 13px;
+  background: #b9bec4; cursor: pointer; transition: background .18s; }
+label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+label.calarma > input:checked { background: var(--acento); }
+label.calarma > input:checked::after { transform: translateX(20px); }
 label.solo { display: flex; align-items: center; margin-top: 8px; min-height: 40px; font-weight: 700; }
-label.solo input { margin-right: 10px; width: 22px; height: 22px; accent-color: var(--acento); }
 h2 { font-size: 1.05rem; margin: 14px 4px 8px; color: var(--suave); }
 .hueco { position: relative; margin-bottom: 10px; border-radius: 14px; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .detras { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 14px; background: var(--sel); display: flex; align-items: center;
@@ -98,19 +119,37 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
     <h1><img src="/logo.svg" alt=""><span data-t="app">Gasolineras</span></h1>
     <span class="hora" id="hora"></span>
     <button id="bvista" data-t="mapa">Mapa</button>
+    <button id="bajus" class="icono" data-t-aria="ajustes" data-t-title="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="chips" id="chips"></div>
   <div class="isla" id="opciones">
-    <div id="rtxt">Radio: 12 km</div>
-    <input type="range" id="radio" min="1" max="50" step="1" value="12">
+    <div class="rtxt" id="rtxt">Radio: 12 km</div>
     <div class="orden"><span data-t="orden">Orden:</span><button id="oprecio" data-t="precio">Precio</button><button id="odist" data-t="distancia">Distancia</button></div>
-    <label class="solo"><input type="checkbox" id="solo"> <span data-t="solo_abiertas">Solo abiertas ahora</span></label>
+    <label class="solo calarma"><span data-t="solo_abiertas">Solo abiertas ahora</span><input type="checkbox" id="solo"></label>
   </div>
   <div id="msg" class="msg" hidden></div>
   <div id="vlista"></div>
   <div id="vmapa" hidden><div id="ficha"></div><div id="mapa"></div></div>
   <div class="pie" id="pie"></div>
 </main>
+<div id="ajustes" hidden><div class="caja" role="dialog" aria-modal="true">
+  <div class="acab"><b data-t="ajustes">Ajustes</b><button id="acerrar" data-t="cerrar">Cerrar</button></div>
+  <div class="acuerpo">
+    <h2 data-t="aj_radio">Radio de búsqueda</h2>
+    <div class="rtxt" id="artxt"></div>
+    <input type="range" id="radio" min="1" max="50" step="1" value="12">
+    <h2 data-t="aj_restr">Gasolineras de venta restringida</h2>
+    <label class="calarma"><span data-t="aj_restr_t">Mostrar gasolineras de venta restringida</span><input type="checkbox" id="restr"></label>
+    <div class="nota" data-t="aj_restr_ex"></div>
+    <h2 data-t="aj_mas">Más combustibles</h2>
+    <div id="extras"></div>
+    <h2 data-t="aj_marcas">Marcas</h2>
+    <input type="search" id="busca" data-t-placeholder="buscar_marca" autocomplete="off">
+    <div id="marcas"></div>
+    <h2 data-t="aj_media_h">Comparar precios</h2>
+    <label class="calarma"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" id="media"></label>
+  </div>
+</div></div>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/textos.js"></script>
 <script>
@@ -118,7 +157,7 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
 // Letra grande de Android: zoom CSS solo en los bloques que NO son el mapa (el zoom sobre un ancestro de Leaflet
 // descoloca toques y arrastres). Como en Recordatorios: tope 1,3 y nunca menos de 300 px de ancho útil.
 let Z = 1;
-const ZOOM_SEL = ".cab, .chips, .isla, #msg, #vlista, #ficha, .pie";
+const ZOOM_SEL = ".cab, .chips, .isla, #msg, #vlista, #ficha, .pie, #ajustes .caja";
 function ponerZoom() {
   let z = 1;
   try { const e = Math.min(1.3, Number(window.Gas.escala()) || 1); if (e > 1.01) z = e; } catch (e) {}
@@ -131,11 +170,12 @@ function ponerZoom() {
 }
 ponerZoom();
 window.addEventListener("resize", ponerZoom);
-const COMB = ["95", "98", "Diésel", "Diésel+", "GLP"];
 const $ = id => document.getElementById(id);
 function ls(k, d) { try { const v = localStorage.getItem("g_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function guarda(k, v) { try { localStorage.setItem("g_" + k, JSON.stringify(v)); } catch (e) {} }
+const NEXTRA = 15;   // combustibles poco comunes (índices 5-19; mismo orden que Datos.EXTRA)
 const S = { comb: ls("comb", 0), radio: ls("radio", 12), orden: ls("orden", "precio"), solo: ls("solo", false),
+  restr: ls("restr", false), extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), ocultas: new Set(ls("ocultas", [])), media: ls("media", false),
   vista: ls("vista", "lista"), favs: new Set(ls("favs", [])), datos: null, fecha: "", sinRed: false, cargando: false, abierta: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fp = p => tr("precio_fmt", p);
@@ -154,8 +194,12 @@ const fk = k => tr("km_fmt", k);
 
 function cargar(forzar) {
   S.cargando = true; pinta();
-  Gas.cargar(S.comb, S.radio, !!forzar);
+  Gas.cargar(S.comb, S.radio, !!forzar, S.restr, JSON.stringify([...S.ocultas]), nombreComb(S.comb));
 }
+const nombreComb = i => i < 5 ? tr("c" + i) : tr("xn", i - 5);
+const normMarca = r => String(r || "").trim().replace(/\s+/g, " ").toUpperCase();
+const listaComb = () => [0, 1, 2, 3, 4, ...S.extras.slice().sort((a, b) => a - b)];
+let MEDIA = null;
 
 window.alNativo = function (m) {
   // si se cambia de combustible o de radio deprisa, las respuestas pueden llegar desordenadas: se ignoran las viejas
@@ -173,6 +217,7 @@ window.alNativo = function (m) {
   pinta();
 };
 window.atras = function () {
+  if (!$("ajustes").hidden) { cierraAjustes(); return true; }
   if (S.vista !== "mapa") return false;
   if ($("ficha").dataset.id) { delete $("ficha").dataset.id; fichaVacia(); return true; }
   S.vista = "lista"; guarda("vista", S.vista); pinta(); return true;
@@ -208,7 +253,7 @@ function filaHtml(g, min) {
     '</span></span><span class="lado der"><span class="t">' + txt + '</span>' + estrella(!fav) + '</span></div>' +
     '<div class="fila"><div class="cuerpo"><div class="nombre">' + esc(g.r) + '</div>' +
     (g.d ? '<div class="sub">' + esc(bonito(g.d)) + '</div>' : "") + '<div class="sub">' + esc(sub) +
-    '</div>' + et + '</div>' + (fav ? '<span class="marca" role="img" aria-label="' + esc(tr("favorita")) + '">' + estrella(true) + '</span>' : "") +
+    '</div>' + et + (MEDIA !== null ? '<div class="vsmedia">' + esc(tr("vs_media", Math.round((g.p - MEDIA) * 100))) + '</div>' : "") + '</div>' + (fav ? '<span class="marca" role="img" aria-label="' + esc(tr("favorita")) + '">' + estrella(true) + '</span>' : "") +
     '<div class="precio' + (g.p === min ? " barata" : "") + '">' + fp(g.p) + '</div></div></div>';
 }
 
@@ -271,9 +316,10 @@ function pista() {
 let mapa = null, capa = null;
 function pinta() {
   $("bvista").textContent = S.vista === "mapa" ? tr("lista") : tr("mapa");
-  $("chips").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === S.comb));
+  $("chips").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === S.comb));
   $("oprecio").classList.toggle("on", S.orden === "precio"); $("odist").classList.toggle("on", S.orden === "distancia");
   const l = visibles();
+  MEDIA = S.media && l.length ? l.reduce((t, g) => t + g.p, 0) / l.length : null;
   $("rtxt").textContent = tr("radio", S.radio) + (S.datos ? " · " + tr("n_gas", l.length) : S.cargando ? " · " + tr("buscando") : "");
   $("pie").textContent = S.cargando ? tr("cargando") : S.fecha ? tr("pie", S.fecha, S.sinRed) : "";
   const hm = /(\d{1,2}):(\d{2})/.exec(S.fecha || "");   // solo la hora; la fecha completa sigue en el pie
@@ -335,13 +381,61 @@ function pintaMapa(l, porId, min) {
   if (fa && porId[fa]) fichaDe(porId[fa], min); else fichaVacia();
 }
 
-COMB.forEach((n, i) => {
-  const b = document.createElement("button"); b.textContent = tr("c" + i);
-  b.onclick = () => { if (S.comb === i) return; S.comb = i; guarda("comb", i); cargar(false); };
-  $("chips").appendChild(b);
-});
+function pintaChips() {
+  const c = $("chips"); c.innerHTML = "";
+  listaComb().forEach(i => {
+    const b = document.createElement("button"); b.textContent = nombreComb(i); b.dataset.i = i;
+    b.onclick = () => { if (S.comb === i) return; S.comb = i; guarda("comb", i); cargar(false); };
+    c.appendChild(b);
+  });
+}
+// ---- ventana de ajustes ----
+let sucio = false;   // algo que cambia los datos (venta restringida, marcas, combustibles) se ha tocado: se recarga al cerrar
+function interruptor(texto, on, f) {
+  const l = document.createElement("label"); l.className = "calarma";
+  const sp = document.createElement("span"); sp.textContent = texto;
+  const i = document.createElement("input"); i.type = "checkbox"; i.checked = on; i.onchange = () => f(i.checked);
+  l.appendChild(sp); l.appendChild(i); return l;
+}
+let marcasLista = [];
+function pintaMarcas() {
+  const q = normMarca($("busca").value), c = $("marcas"); c.innerHTML = "";
+  const f = marcasLista.filter(m => !q || m.indexOf(q) >= 0);
+  if (!f.length) { const d = document.createElement("div"); d.className = "nota"; d.textContent = tr("sin_marcas"); c.appendChild(d); return; }
+  f.forEach(m => c.appendChild(interruptor(bonito(m), !S.ocultas.has(m), on => {
+    on ? S.ocultas.delete(m) : S.ocultas.add(m); guarda("ocultas", [...S.ocultas]); sucio = true;
+  })));
+}
+function abreAjustes() {
+  sucio = false;
+  $("artxt").textContent = tr("radio", S.radio); $("radio").value = S.radio;
+  $("restr").checked = S.restr; $("media").checked = S.media;
+  const e = $("extras"); e.innerHTML = "";
+  for (let k = 0; k < NEXTRA; k++) e.appendChild(interruptor(tr("xn", k), S.extras.indexOf(5 + k) >= 0, on => {
+    const i = 5 + k; S.extras = S.extras.filter(x => x !== i); if (on) S.extras.push(i);
+    guarda("extras", S.extras); sucio = true;
+    if (S.comb >= 5 && S.extras.indexOf(S.comb) < 0) { S.comb = 0; guarda("comb", 0); }   // si se apaga el elegido, vuelve al primero
+    pintaChips(); pinta();
+  }));
+  try { marcasLista = JSON.parse(Gas.marcas()); } catch (x) { marcasLista = []; }
+  $("busca").value = ""; pintaMarcas();
+  $("ajustes").hidden = false; $("ajustes").querySelector(".acuerpo").scrollTop = 0;
+}
+function cierraAjustes() {
+  if ($("ajustes").hidden) return;
+  $("ajustes").hidden = true;
+  if (sucio) { sucio = false; cargar(false); } else pinta();
+}
+$("bajus").onclick = abreAjustes;
+$("acerrar").onclick = cierraAjustes;
+$("ajustes").onclick = e => { if (e.target === $("ajustes")) cierraAjustes(); };
+$("busca").oninput = pintaMarcas;
+$("restr").onchange = e => { S.restr = e.target.checked; guarda("restr", S.restr); sucio = true; };
+$("media").onchange = e => { S.media = e.target.checked; guarda("media", S.media); pinta(); };
+if (S.comb >= 5 && S.extras.indexOf(S.comb) < 0) S.comb = 0;   // por si se guardó uno que ya no está activo
+pintaChips();
 $("radio").value = S.radio; $("solo").checked = S.solo;
-$("radio").oninput = e => { S.radio = +e.target.value; $("rtxt").textContent = tr("radio", S.radio); };
+$("radio").oninput = e => { S.radio = +e.target.value; $("artxt").textContent = tr("radio", S.radio); };
 $("radio").onchange = () => { guarda("radio", S.radio); cargar(false); };
 $("oprecio").onclick = () => { S.orden = "precio"; guarda("orden", S.orden); pinta(); };
 $("odist").onclick = () => { S.orden = "distancia"; guarda("orden", S.orden); pinta(); };

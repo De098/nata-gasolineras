@@ -44,11 +44,17 @@ class MainActivity : Activity() {
     private inner class Puente {
         /** Calcula y devuelve (con alNativo) las gasolineras del radio. */
         @JavascriptInterface
-        fun cargar(comb: Int, radio: Int, forzar: Boolean) {
+        fun cargar(comb: Int, radio: Int, forzar: Boolean, restringidas: Boolean, ocultas: String, nombreComb: String) {
             ultima = Triple(comb, radio, forzar)
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("comb", comb).putInt("radio", radio).apply()
+            // se guardan también para el widget (que no pasa por la página)
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("comb", comb).putInt("radio", radio)
+                .putBoolean("restr", restringidas).putString("ocultas", ocultas).putString("comb_nombre", nombreComb).apply()
             runOnUiThread { arrancar() }
         }
+
+        /** Marcas (normalizadas, ordenadas) de los últimos datos guardados, como JSON. */
+        @JavascriptInterface
+        fun marcas(): String = JSONArray(Datos.marcas(this@MainActivity)).toString()
 
         /** Vuelve a pedir el permiso de ubicación. */
         @JavascriptInterface
@@ -147,7 +153,8 @@ class MainActivity : Activity() {
             thread {
                 try {
                     val r = Datos.obtener(this, forzar)
-                    val cerca = Datos.cercanas(r.lista, loc.latitude, loc.longitude, comb, radio.toDouble())
+                    val (restr, ocultas) = Datos.filtros(this)
+                    val cerca = Datos.cercanas(r.lista, loc.latitude, loc.longitude, comb, radio.toDouble(), restr, ocultas)
                     val ahora = LocalDateTime.now()
                     val a = JSONArray()
                     for (g in cerca) {
