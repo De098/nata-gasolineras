@@ -169,6 +169,8 @@ Object.assign(TEXTOS.es, {
   aj_media: "Comparar con la media de la zona",
   xn: i => ["AdBlue", "Gasóleo B (agrícola)", "Diésel renovable", "Gasolina 95 Premium", "GNC (gas natural comprimido)", "GNL (gas natural licuado)", "Biogás comprimido", "Biogás licuado", "Biodiésel", "Gasolina 95 E10", "Gasolina 98 E10", "Hidrógeno", "Gasolina 95 E85", "Bioetanol", "Gasolina renovable"][i],
   vs_media: d => d === 0 ? "en la media" : (d > 0 ? "+" : "−") + Math.abs(d) + " cts " + "de la media",
+  aj_mas_op: "Más opciones", merece: "¿Merece la pena ir?", merece_nota: "Compara el ahorro con el gasto de ir hasta allí y volver (cálculo aproximado).", merece_cons: "Consumo (L/100 km)", merece_lit: "Litros que sueles echar",
+  ahorras: x => `Ahorras ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "No compensa", la_mas_cerca: "la más cerca", menos_desvio: "la de menos desvío",
 });
 Object.assign(TEXTOS.en, {
   ajustes: "Settings",
@@ -182,6 +184,8 @@ Object.assign(TEXTOS.en, {
   aj_media: "Compare with the local average",
   xn: i => ["AdBlue", "Agricultural diesel (type B)", "Renewable diesel", "Premium 95 petrol", "CNG (compressed natural gas)", "LNG (liquefied natural gas)", "Compressed biogas", "Liquefied biogas", "Biodiesel", "95 E10 petrol", "98 E10 petrol", "Hydrogen", "E85 petrol", "Bioethanol", "Renewable petrol"][i],
   vs_media: d => d === 0 ? "same as average" : (d > 0 ? "+" : "−") + Math.abs(d) + " c " + "vs. average",
+  aj_mas_op: "More options", merece: "Is it worth the trip?", merece_nota: "Compares the saving with the cost of driving there and back (rough estimate).", merece_cons: "Consumption (L/100 km)", merece_lit: "Litres you usually fill",
+  ahorras: x => `You save €${x.toFixed(2)}`, no_compensa: "Not worth it", la_mas_cerca: "the closest", menos_desvio: "the smallest detour",
 });
 Object.assign(TEXTOS.fr, {
   ajustes: "Paramètres",
@@ -195,6 +199,8 @@ Object.assign(TEXTOS.fr, {
   aj_media: "Comparer à la moyenne de la zone",
   xn: i => ["AdBlue", "Gazole B (agricole)", "Diesel renouvelable", "Sans plomb 95 Premium", "GNV (gaz naturel comprimé)", "GNL (gaz naturel liquéfié)", "Biogaz comprimé", "Biogaz liquéfié", "Biodiesel", "SP95-E10", "SP98-E10", "Hydrogène", "Superéthanol E85", "Bioéthanol", "Essence renouvelable"][i],
   vs_media: d => d === 0 ? "comme la moyenne" : (d > 0 ? "+" : "−") + Math.abs(d) + " c " + "par rapport à la moyenne",
+  aj_mas_op: "Plus d’options", merece: "Ça vaut le détour ?", merece_nota: "Compare l’économie avec le coût de l’aller-retour (estimation approximative).", merece_cons: "Consommation (L/100 km)", merece_lit: "Litres que vous prenez d’habitude",
+  ahorras: x => `Vous économisez ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "Ça ne vaut pas le coup", la_mas_cerca: "la plus proche", menos_desvio: "celle avec le moins de détour",
 });
 Object.assign(TEXTOS.ca, {
   ajustes: "Configuració",
@@ -208,6 +214,8 @@ Object.assign(TEXTOS.ca, {
   aj_media: "Compara amb la mitjana de la zona",
   xn: i => ["AdBlue", "Gasoil B (agrícola)", "Dièsel renovable", "Gasolina 95 Premium", "GNC (gas natural comprimit)", "GNL (gas natural liquat)", "Biogàs comprimit", "Biogàs liquat", "Biodièsel", "Gasolina 95 E10", "Gasolina 98 E10", "Hidrogen", "Gasolina 95 E85", "Bioetanol", "Gasolina renovable"][i],
   vs_media: d => d === 0 ? "a la mitjana" : (d > 0 ? "+" : "−") + Math.abs(d) + " cts " + "de la mitjana",
+  aj_mas_op: "Més opcions", merece: "Val la pena anar-hi?", merece_nota: "Compara l’estalvi amb la despesa d’anar-hi i tornar (càlcul aproximat).", merece_cons: "Consum (L/100 km)", merece_lit: "Litres que sols posar",
+  ahorras: x => `Estalvies ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "No compensa", la_mas_cerca: "la més a prop", menos_desvio: "la de menys desviament",
 });
 Object.assign(TEXTOS.de, {
   ajustes: "Einstellungen",
@@ -221,6 +229,8 @@ Object.assign(TEXTOS.de, {
   aj_media: "Mit dem Durchschnitt der Gegend vergleichen",
   xn: i => ["AdBlue", "Agrardiesel (Typ B)", "Erneuerbarer Diesel", "Super 95 Premium", "CNG (Erdgas)", "LNG (Flüssigerdgas)", "Biogas (komprimiert)", "Biogas (verflüssigt)", "Biodiesel", "Super E10 (95)", "Super E10 (98)", "Wasserstoff", "E85", "Bioethanol", "Erneuerbares Benzin"][i],
   vs_media: d => d === 0 ? "wie der Durchschnitt" : (d > 0 ? "+" : "−") + Math.abs(d) + " ct " + "zum Durchschnitt",
+  aj_mas_op: "Weitere Optionen", merece: "Lohnt sich die Fahrt?", merece_nota: "Vergleicht die Ersparnis mit den Kosten für Hin- und Rückfahrt (grobe Schätzung).", merece_cons: "Verbrauch (L/100 km)", merece_lit: "Übliche Tankmenge (Liter)",
+  ahorras: x => `Du sparst ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "Lohnt sich nicht", la_mas_cerca: "die nächste", menos_desvio: "die mit dem geringsten Umweg",
 });
 Object.assign(TEXTOS.it, {
   ajustes: "Impostazioni",
@@ -234,6 +244,8 @@ Object.assign(TEXTOS.it, {
   aj_media: "Confronta con la media della zona",
   xn: i => ["AdBlue", "Gasolio B (agricolo)", "Diesel rinnovabile", "Benzina 95 Premium", "GNC (metano compresso)", "GNL (gas naturale liquefatto)", "Biogas compresso", "Biogas liquefatto", "Biodiesel", "Benzina 95 E10", "Benzina 98 E10", "Idrogeno", "Benzina E85", "Bioetanolo", "Benzina rinnovabile"][i],
   vs_media: d => d === 0 ? "come la media" : (d > 0 ? "+" : "−") + Math.abs(d) + " cent " + "rispetto alla media",
+  aj_mas_op: "Altre opzioni", merece: "Vale la pena andarci?", merece_nota: "Confronta il risparmio con il costo di andata e ritorno (stima approssimativa).", merece_cons: "Consumo (L/100 km)", merece_lit: "Litri che metti di solito",
+  ahorras: x => `Risparmi ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "Non conviene", la_mas_cerca: "la più vicina", menos_desvio: "quella con la deviazione minore",
 });
 Object.assign(TEXTOS.pt, {
   ajustes: "Definições",
@@ -247,6 +259,8 @@ Object.assign(TEXTOS.pt, {
   aj_media: "Comparar com a média da zona",
   xn: i => ["AdBlue", "Gasóleo B (agrícola)", "Gasóleo renovável", "Gasolina 95 Premium", "GNC (gás natural comprimido)", "GNL (gás natural liquefeito)", "Biogás comprimido", "Biogás liquefeito", "Biodiesel", "Gasolina 95 E10", "Gasolina 98 E10", "Hidrogénio", "Gasolina E85", "Bioetanol", "Gasolina renovável"][i],
   vs_media: d => d === 0 ? "igual à média" : (d > 0 ? "+" : "−") + Math.abs(d) + " cts " + "da média",
+  aj_mas_op: "Mais opções", merece: "Vale a pena ir?", merece_nota: "Compara a poupança com o custo de ir lá e voltar (cálculo aproximado).", merece_cons: "Consumo (L/100 km)", merece_lit: "Litros que costuma abastecer",
+  ahorras: x => `Poupa ${x.toFixed(2).replace(".", ",")} €`, no_compensa: "Não compensa", la_mas_cerca: "a mais perto", menos_desvio: "a de menor desvio",
 });
 
 // ---- ubicación: GPS, sitio predeterminado y buscar en otro sitio ----
