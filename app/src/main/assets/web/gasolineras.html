@@ -138,9 +138,6 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
     <h2 data-t="aj_radio">Radio de búsqueda</h2>
     <div class="rtxt" id="artxt"></div>
     <input type="range" id="radio" min="1" max="50" step="1" value="12">
-    <h2 data-t="aj_restr">Gasolineras de venta restringida</h2>
-    <label class="calarma"><span data-t="aj_restr_t">Mostrar gasolineras de venta restringida</span><input type="checkbox" id="restr"></label>
-    <div class="nota" data-t="aj_restr_ex"></div>
     <h2 data-t="aj_mas">Más combustibles</h2>
     <div id="extras"></div>
     <h2 data-t="aj_marcas">Marcas</h2>
@@ -175,7 +172,7 @@ function ls(k, d) { try { const v = localStorage.getItem("g_" + k); return v ===
 function guarda(k, v) { try { localStorage.setItem("g_" + k, JSON.stringify(v)); } catch (e) {} }
 const NEXTRA = 15;   // combustibles poco comunes (índices 5-19; mismo orden que Datos.EXTRA)
 const S = { comb: ls("comb", 0), radio: ls("radio", 12), orden: ls("orden", "precio"), solo: ls("solo", false),
-  restr: ls("restr", false), extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), ocultas: new Set(ls("ocultas", [])), media: ls("media", false),
+  extras: ls("extras", []).filter(i => i >= 5 && i < 5 + NEXTRA), ocultas: new Set(ls("ocultas", [])), media: ls("media", false),
   vista: ls("vista", "lista"), favs: new Set(ls("favs", [])), datos: null, fecha: "", sinRed: false, cargando: false, abierta: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fp = p => tr("precio_fmt", p);
@@ -194,7 +191,7 @@ const fk = k => tr("km_fmt", k);
 
 function cargar(forzar) {
   S.cargando = true; pinta();
-  Gas.cargar(S.comb, S.radio, !!forzar, S.restr, JSON.stringify([...S.ocultas]), nombreComb(S.comb));
+  Gas.cargar(S.comb, S.radio, !!forzar, JSON.stringify([...S.ocultas]), nombreComb(S.comb));
 }
 const nombreComb = i => i < 5 ? tr("c" + i) : tr("xn", i - 5);
 const normMarca = r => String(r || "").trim().replace(/\s+/g, " ").toUpperCase();
@@ -390,7 +387,7 @@ function pintaChips() {
   });
 }
 // ---- ventana de ajustes ----
-let sucio = false;   // algo que cambia los datos (venta restringida, marcas, combustibles) se ha tocado: se recarga al cerrar
+let sucio = false;   // algo que cambia los datos (marcas, combustibles) se ha tocado: se recarga al cerrar
 function interruptor(texto, on, f) {
   const l = document.createElement("label"); l.className = "calarma";
   const sp = document.createElement("span"); sp.textContent = texto;
@@ -409,7 +406,7 @@ function pintaMarcas() {
 function abreAjustes() {
   sucio = false;
   $("artxt").textContent = tr("radio", S.radio); $("radio").value = S.radio;
-  $("restr").checked = S.restr; $("media").checked = S.media;
+  $("media").checked = S.media;
   const e = $("extras"); e.innerHTML = "";
   for (let k = 0; k < NEXTRA; k++) e.appendChild(interruptor(tr("xn", k), S.extras.indexOf(5 + k) >= 0, on => {
     const i = 5 + k; S.extras = S.extras.filter(x => x !== i); if (on) S.extras.push(i);
@@ -430,7 +427,6 @@ $("bajus").onclick = abreAjustes;
 $("acerrar").onclick = cierraAjustes;
 $("ajustes").onclick = e => { if (e.target === $("ajustes")) cierraAjustes(); };
 $("busca").oninput = pintaMarcas;
-$("restr").onchange = e => { S.restr = e.target.checked; guarda("restr", S.restr); sucio = true; };
 $("media").onchange = e => { S.media = e.target.checked; guarda("media", S.media); pinta(); };
 if (S.comb >= 5 && S.extras.indexOf(S.comb) < 0) S.comb = 0;   // por si se guardó uno que ya no está activo
 pintaChips();

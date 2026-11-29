@@ -5,6 +5,6 @@ Cheap Fuel shows the cheapest petrol stations within the radius you choose (1 to
 • Favourites on top, an "open now" filter and a label for 24-hour stations.
 • Tapping a station opens the maps app you choose.
 • "3 cheapest" widget.
-• In Settings you can turn on less common fuels (CNG, LNG, hydrogen, AdBlue…), hide the brands you don't want to see, or show stations with restricted sales (co-operatives).
+• In Settings you can turn on less common fuels (CNG, LNG, hydrogen, AdBlue…) or hide the brands you don't want to see.
 
 No account, no ads, no tracking. Your location is only used on the phone to work out distances and is never sent anywhere. Without a connection it uses the last saved prices and shows their date. Free software (GPL-3.0).

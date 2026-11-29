@@ -5,6 +5,6 @@ Günstig tanken zeigt dir die günstigsten Tankstellen im gewünschten Umkreis (
 • Favoriten ganz oben, Filter „Nur geöffnete“ und Kennzeichnung für 24-Stunden-Tankstellen.
 • Ein Tipp auf eine Tankstelle öffnet die Karten-App deiner Wahl.
 • Widget „Die 3 günstigsten“.
-• In den Einstellungen kannst du seltene Kraftstoffe (CNG, LNG, Wasserstoff, AdBlue …) aktivieren, Marken ausblenden, die du nicht sehen willst, oder Tankstellen mit eingeschränktem Verkauf (Genossenschaften) anzeigen.
+• In den Einstellungen kannst du seltene Kraftstoffe (CNG, LNG, Wasserstoff, AdBlue …) aktivieren oder Marken ausblenden, die du nicht sehen willst.
 
 Kein Konto, keine Werbung, kein Tracking. Dein Standort wird nur auf dem Handy zum Berechnen der Entfernungen genutzt und nirgendwohin gesendet. Ohne Verbindung zeigt die App die zuletzt gespeicherten Preise mit Datum. Freie Software (GPL-3.0).

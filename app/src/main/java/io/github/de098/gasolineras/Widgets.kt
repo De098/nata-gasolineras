@@ -51,9 +51,9 @@ object Widgets {
 
         val pos = Ubicacion.guardada(c)
         val datos = Datos.guardados(c)
-        val (restr, ocultas) = Datos.filtros(c)
+        val ocultas = Datos.ocultas(c)
         val top = if (pos != null && datos != null)
-            Datos.cercanas(datos.lista, pos.first, pos.second, comb, p.getInt("radio", 12).toDouble(), restr, ocultas).take(3) else emptyList()
+            Datos.cercanas(datos.lista, pos.first, pos.second, comb, p.getInt("radio", 12).toDouble(), ocultas).take(3) else emptyList()
         // cada fila es su propio RemoteViews (los ids internos se repiten)
         v.removeAllViews(R.id.raiz_filas)
         for ((i, g) in top.withIndex()) {

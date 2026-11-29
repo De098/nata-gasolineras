@@ -5,6 +5,6 @@ Benzineres mostra les benzineres més barates dins del radi que triïs (d'1 a 50
 • Preferides a dalt de tot, filtre «Només obertes ara» i etiqueta per a les de 24 hores.
 • En tocar una benzinera s'obre l'app de mapes que triïs.
 • Widget «Les 3 més barates».
-• A Configuració pots activar carburants poc habituals (GNC, GNL, hidrogen, AdBlue…), amagar les marques que no vulguis veure o mostrar les benzineres de venda restringida (cooperatives).
+• A Configuració pots activar carburants poc habituals (GNC, GNL, hidrogen, AdBlue…) o amagar les marques que no vulguis veure.
 
 Sense comptes, sense anuncis i sense seguiment. La ubicació només es fa servir al mòbil per calcular distàncies i no s'envia enlloc. Sense connexió, mostra els últims preus desats amb la seva data. Programari lliure (GPL-3.0).

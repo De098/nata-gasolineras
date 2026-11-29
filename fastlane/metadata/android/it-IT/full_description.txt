@@ -5,6 +5,6 @@ Pieno Conveniente ti mostra i distributori più economici nel raggio che scegli 
 • Preferiti in cima, filtro «Solo aperti ora» ed etichetta per quelli aperti H24.
 • Toccando un distributore si apre l'app di mappe che preferisci.
 • Widget «I 3 più economici».
-• Nelle Impostazioni puoi attivare carburanti poco comuni (GNC, GNL, idrogeno, AdBlue…), nascondere i marchi che non vuoi vedere o mostrare i distributori a vendita limitata (cooperative).
+• Nelle Impostazioni puoi attivare carburanti poco comuni (GNC, GNL, idrogeno, AdBlue…) o nascondere i marchi che non vuoi vedere.
 
 Nessun account, nessuna pubblicità, nessun tracciamento. La posizione viene usata solo sul telefono per calcolare le distanze e non viene inviata da nessuna parte. Senza connessione mostra gli ultimi prezzi salvati con la loro data. Software libero (GPL-3.0).
