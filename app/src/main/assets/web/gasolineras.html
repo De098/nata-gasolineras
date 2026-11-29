@@ -134,7 +134,9 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 .otro { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 14px; font-weight: 800; }
 .otro span { min-width: 0; overflow-wrap: anywhere; }
 .otro button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin-left: 8px; }
-.cab button.icono.lupa svg { width: 24px; height: 24px; }
+.cab #blupa svg { width: 28px; height: 28px; }   /* lupa y rueda: las mismas que en Recordatorios y Cartera */
+.cab #bajus svg { width: 30px; height: 30px; }
+.cab #bruta svg { width: 24px; height: 24px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -144,9 +146,9 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
     <h1><img src="/logo.svg" alt=""><span data-t="app">Gasolineras</span></h1>
     <span class="hora" id="hora"></span>
     <button id="bvista" data-t="mapa">Mapa</button>
-    <button id="blupa" class="icono lupa" data-t-aria="otro_sitio" data-t-title="otro_sitio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button id="blupa" class="icono lupa" data-t-aria="otro_sitio" data-t-title="otro_sitio"><svg viewBox="0 0 48 48" aria-hidden="true"><line x1="29" y1="29" x2="39" y2="39" stroke="#78858F" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="#78858F" stroke-width="3.4"/><path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="#81D4FA" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     <button id="bruta" class="icono lupa" data-t-aria="ruta_titulo" data-t-title="ruta_titulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 16.5v-4a3 3 0 0 1 3-3h6a3 3 0 0 0 3-2.5"/></svg></button>
-    <button id="bajus" class="icono" data-t-aria="ajustes" data-t-title="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button id="bajus" class="icono" data-t-aria="ajustes" data-t-title="ajustes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38.6,20.4 L43.3,21.3 L43.3,26.7 L38.6,27.6 L36.9,31.7 L39.6,35.7 L35.7,39.6 L31.7,36.9 L27.6,38.6 L26.7,43.3 L21.3,43.3 L20.4,38.6 L16.3,36.9 L12.3,39.6 L8.4,35.7 L11.1,31.7 L9.4,27.6 L4.7,26.7 L4.7,21.3 L9.4,20.4 L11.1,16.3 L8.4,12.3 L12.3,8.4 L16.3,11.1 L20.4,9.4 L21.3,4.7 L26.7,4.7 L27.6,9.4 L31.7,11.1 L35.7,8.4 L39.6,12.3 L36.9,16.3 Z" fill="#FFFFFF" stroke="#78858F" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="none" stroke="#81D4FA" stroke-width="3.2"/></svg></button>
   </div>
   <div class="isla otro" id="otro" hidden><span id="otrot"></span><button id="botro" aria-label="×">×</button></div>
   <div class="chips" id="chips"></div>
@@ -297,7 +299,12 @@ window.atras = function () {
   if (!$("gps").hidden) return true;   // la pregunta del primer arranque hay que contestarla
   if (!$("buscador").hidden) { cierraBuscador(); return true; }
   if (!$("ruta").hidden) { $("ruta").hidden = true; return true; }
-  if (!$("ajustes").hidden) { cierraAjustes(); return true; }
+  if (!$("addc").hidden) { $("addc").hidden = true; return true; }
+  if (!$("ajustes").hidden) {
+    const abierto = $("ajustes").querySelector("details.sec[open]");
+    if (abierto) abierto.open = false; else cierraAjustes();   // atrás cierra primero el desplegable
+    return true;
+  }
   if (S.ruta) { quitaRuta(); return true; }
   if (S.otro) { quitaOtro(); return true; }
   if (S.vista !== "mapa") return false;
