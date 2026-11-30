@@ -45,8 +45,8 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .chips button.on, .orden button.on { background: var(--acento); color: #fff; border-color: var(--acento); }
 .isla { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
 .isla input[type=range] { width: 100%; height: 36px; accent-color: var(--acento); margin: 4px 0; }
-.orden { display: flex; align-items: center; margin-top: 4px; }
-.orden button { margin-left: 6px; }
+/* letra grande o idiomas largos: los botones bajan de línea en vez de salirse por la derecha */
+.orden { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .orden span { font-weight: 700; margin-right: 4px; }
 .orden button { min-height: 40px; padding: 0 12px; }
 .rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
