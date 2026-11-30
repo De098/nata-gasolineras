@@ -52,15 +52,6 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
 .vsmedia, .merece { color: var(--suave); font-size: .8rem; font-weight: 700; }
 .merece.si { color: var(--verde); }
-/* ajustes: cada apartado es un desplegable cerrado (tarjeta con flecha) */
-details.sec { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; margin: 8px 0; }
-details.sec > summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; padding: 6px 14px; font-weight: 800; font-size: 1.05rem; list-style: none; }
-details.sec > summary::-webkit-details-marker { display: none; }
-details.sec > summary > span { flex: 1; min-width: 0; }
-details.sec > summary small { display: block; color: var(--suave); font-weight: 600; font-size: .85rem; overflow-wrap: anywhere; }
-details.sec > summary::after { content: "▾"; margin-left: 8px; color: var(--suave); transition: transform .18s; }
-details.sec[open] > summary::after { transform: rotate(180deg); }
-details.sec > .dentro { padding: 0 12px 10px; }
 .combx { display: flex; align-items: center; min-height: 44px; padding: 2px 2px 2px 4px; font-weight: 700; }
 .combx span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .combx button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin-left: 8px; }
@@ -81,9 +72,9 @@ details.sec > .dentro { padding: 0 12px 10px; }
 /* interruptor (sí/no siempre con interruptor, nunca con casilla) */
 label.calarma { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 2px; font-weight: 700; color: var(--texto); cursor: pointer; }
 label.calarma > span { flex: 1; min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }
-label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 13px;
-  background: #b9bec4; cursor: pointer; transition: background .18s; }
-label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 50px; height: 30px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 15px;
+  background: color-mix(in srgb, #6f6a78 45%, transparent); cursor: pointer; transition: background .18s; }
+label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
 label.calarma > input:checked { background: var(--acento); }
 label.calarma > input:checked::after { transform: translateX(20px); }
 label.solo { display: flex; align-items: center; margin-top: 8px; min-height: 40px; font-weight: 700; }
@@ -137,6 +128,50 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 .cab #blupa svg { width: 28px; height: 28px; }   /* lupa y rueda: las mismas que en Recordatorios y Cartera */
 .cab #bajus svg { width: 30px; height: 30px; }
 .cab #bruta svg { width: 28px; height: 28px; }
+/* 30-nov (repaso): ventana de Ajustes con el MISMO aspecto que la de Recordatorios */
+#ajustes .caja { border: 0; max-width: 560px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+#ajustes .acab { padding: 16px 20px 10px; border-bottom: 1px solid var(--linea); }
+#ajustes .acab b { font-weight: 800; }
+#ajustes .acuerpo { padding: 0 16px 16px; overscroll-behavior: contain; }
+#ajustes h3.asec { display: flex; align-items: center; gap: 8px; margin: 16px 8px 6px; font-size: .78rem; font-weight: 800;
+  color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+#ajustes .aico { display: flex; width: 20px; height: 20px; flex: none; color: var(--acento); }
+#ajustes .aico svg { width: 20px; height: 20px; }
+#ajustes .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
+#ajustes .acampo { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0; padding: 0;
+  color: var(--texto); font-size: 1rem; font-weight: 800; }
+#ajustes .acampo + .acampo, #ajustes .anota + .acampo, #ajustes #extras > .combx + .combx,
+#ajustes #extras:not(:empty) + .acampo, #ajustes #mcampos > .acampo:first-child { border-top: 1px solid var(--linea); }
+#ajustes .acampo > span { margin-right: 12px; }
+#ajustes .acampo.col { flex-direction: column; align-items: stretch; justify-content: center; padding: 12px 0 4px; }
+#ajustes .acampo.col > span { color: var(--suave); font-size: .9rem; font-weight: 700; }
+#ajustes .anota { margin: 0 2px; padding: 0 0 12px; font-size: .8rem; color: var(--suave); }
+#ajustes .aboton { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; text-decoration: none; cursor: pointer; font: inherit; font-weight: 800; }
+#ajustes .aboton:active { background: none; opacity: .7; }
+#ajustes .aboton em { font-style: normal; color: var(--acento); font-weight: 700; padding-right: 18px; min-height: 15px; flex: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#ajustes .combx { min-height: 56px; padding: 0; font-weight: 800; }
+#ajustes .combx button { border: 0; background: none; color: var(--suave); }
+#ajustes .filaj { margin: 0; border: 0; border-radius: 0; background: none; padding: 8px 18px 8px 0; min-height: 56px; font-weight: 800;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#ajustes #ubic > * + * { border-top: 1px solid var(--linea); }
+#ajustes .aacab { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; }
+#ajustes .aacab img { width: 40px; height: 46px; flex: none; }
+#ajustes .aacab b { display: block; font-size: 1.05rem; font-weight: 800; }
+#ajustes .aacab small { color: var(--suave); font-size: .85rem; }
+#ajustes .aacerca .anota { padding-bottom: 8px; }
+#ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
+#ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; border: 0; }
+/* firma abajo del todo en el medio, como en las demás apps */
+.firma { display: block; margin: 10px auto 0; border: 0; background: none; min-height: 36px; color: var(--suave); font-size: .8rem;
+  font-weight: 600; text-decoration: none; text-align: center; }
+.firma b { color: var(--texto); font-weight: 800; }
+/* el título no se corta en «G…»: si no cabe entero, solo se ve el logo */
+.cab h1.sin-titulo span { display: none; }
+.cab h1.titulo-peque { font-size: 1.3rem; }
+.cab h1.sin-titulo { flex: 0 0 auto; }
+.cab h1.sin-titulo img { margin-right: 0; }
+.cab .hora { margin-right: auto; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -161,28 +196,41 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
   <div id="vlista"></div>
   <div id="vmapa" hidden><div id="ficha"></div><div id="mapa"></div></div>
   <div class="pie" id="pie"></div>
+  <!-- abajo del todo en el medio; abre el perfil de GitHub en el navegador -->
+  <a class="firma" href="https://github.com/De098"><span data-t="firma">Hecho por</span> <b>De098</b></a>
 </main>
+<!-- ajustes: el mismo aspecto que Recordatorios (secciones con icono, tarjetas sin borde, Aceptar abajo) -->
 <div id="ajustes" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
-  <div class="acab"><b data-t="ajustes">Ajustes</b><button id="acerrar" data-t="cerrar">Cerrar</button></div>
+  <div class="acab"><b data-t="ajustes">Ajustes</b></div>
   <div class="acuerpo">
-    <details class="sec"><summary><span data-t="aj_ubic">Ubicación</span></summary><div class="dentro" id="ubic"></div></details>
-    <details class="sec"><summary><span><span data-t="aj_radio">Radio de búsqueda</span><small id="artxt"></small></span></summary><div class="dentro">
-      <input type="range" id="radio" min="1" max="50" step="1" value="12">
-    </div></details>
-    <details class="sec"><summary><span data-t="aj_comb">Combustibles</span></summary><div class="dentro">
+    <h3 class="asec"><span class="aico" data-ico="ubic"></span><span data-t="aj_ubic">Ubicación</span></h3>
+    <div class="agrupo" id="ubic"></div>
+    <h3 class="asec"><span class="aico" data-ico="radio"></span><span data-t="aj_radio">Radio de búsqueda</span></h3>
+    <div class="agrupo"><div class="acampo col"><span id="artxt"></span><input type="range" id="radio" min="1" max="50" step="1" value="12"></div></div>
+    <h3 class="asec"><span class="aico" data-ico="comb"></span><span data-t="aj_comb">Combustibles</span></h3>
+    <div class="agrupo">
       <div id="extras"></div>
-      <button class="filaj" id="baddc">＋ <span data-t="anadir_comb">Añadir combustible</span></button>
-    </div></details>
-    <details class="sec"><summary><span data-t="aj_media_h">Comparar</span></summary><div class="dentro">
-      <label class="calarma"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" id="media"></label>
-      <label class="calarma"><span data-t="merece">¿Merece la pena ir?</span><input type="checkbox" id="merece"></label>
-      <div class="nota" data-t="merece_nota"></div>
+      <button type="button" class="acampo aboton" id="baddc"><span data-t="anadir_comb">Añadir combustible</span><em></em></button>
+    </div>
+    <h3 class="asec"><span class="aico" data-ico="comparar"></span><span data-t="aj_media_h">Comparar</span></h3>
+    <div class="agrupo">
+      <label class="calarma acampo"><span data-t="aj_media">Comparar con la media de la zona</span><input type="checkbox" role="switch" id="media"></label>
+      <label class="calarma acampo"><span data-t="merece">¿Merece la pena ir?</span><input type="checkbox" role="switch" id="merece"></label>
+      <div class="anota" data-t="merece_nota"></div>
       <div id="mcampos" hidden>
-        <label class="campo"><span data-t="merece_cons"></span><input id="mcons" inputmode="decimal" autocomplete="off"></label>
-        <label class="campo"><span data-t="merece_lit"></span><input id="mlit" inputmode="decimal" autocomplete="off"></label>
+        <label class="campo acampo"><span data-t="merece_cons"></span><input id="mcons" inputmode="decimal" autocomplete="off"></label>
+        <label class="campo acampo"><span data-t="merece_lit"></span><input id="mlit" inputmode="decimal" autocomplete="off"></label>
       </div>
-    </div></details>
+    </div>
+    <h3 class="asec"><span class="aico" data-ico="acerca"></span><span data-t="aj_acerca">Acerca de</span></h3>
+    <div class="agrupo aacerca">
+      <div class="aacab"><img src="/logo.svg" alt=""><div><b data-t="app">Gasolineras</b><small id="aversion"></small></div></div>
+      <p class="anota" data-t="aj_acerca_p"></p>
+      <p class="anota" data-t="aj_licencias"></p>
+      <a class="acampo aboton" href="https://github.com/De098/nata-gasolineras"><span data-t="codigo">Código</span><em>GitHub</em></a>
+    </div>
   </div>
+  <div class="apie"><button class="primario" id="acerrar" data-t="aceptar">Aceptar</button></div>
 </div></div>
 <div id="addc" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
   <div class="acab"><b data-t="aj_mas">Más combustibles</b><button id="ccerrar" data-t="cerrar">Cerrar</button></div>
@@ -300,11 +348,7 @@ window.atras = function () {
   if (!$("buscador").hidden) { cierraBuscador(); return true; }
   if (!$("ruta").hidden) { $("ruta").hidden = true; return true; }
   if (!$("addc").hidden) { $("addc").hidden = true; return true; }
-  if (!$("ajustes").hidden) {
-    const abierto = $("ajustes").querySelector("details.sec[open]");
-    if (abierto) abierto.open = false; else cierraAjustes();   // atrás cierra primero el desplegable
-    return true;
-  }
+  if (!$("ajustes").hidden) { cierraAjustes(); return true; }   // como en Recordatorios: atrás cierra Ajustes del tirón
   if (S.ruta) { quitaRuta(); return true; }
   if (S.otro) { quitaOtro(); return true; }
   if (S.vista !== "mapa") return false;
@@ -637,7 +681,7 @@ function abreAjustes() {
   $("merece").checked = S.merece; $("mcampos").hidden = !S.merece;
   $("mcons").value = String(S.cons).replace(".", ","); $("mlit").value = String(S.litros).replace(".", ",");
   pintaExtras();
-  $("ajustes").querySelectorAll("details.sec").forEach(d => d.open = false);   // todo plegado al abrir
+  try { $("aversion").textContent = tr("version_n", Gas.version()); } catch (e) {}
   $("ajustes").hidden = false; $("ajustes").querySelector(".acuerpo").scrollTop = 0;
 }
 function cierraAjustes() {
@@ -645,7 +689,26 @@ function cierraAjustes() {
   $("ajustes").hidden = true;
   if (sucio) { sucio = false; cargar(false); } else pinta();
 }
+// el título de la cabecera: entero (si hace falta, con letra más pequeña) o nada (con la hora y los cuatro botones no suele caber en un móvil)
+function ajustaTitulo() {
+  const h = document.querySelector(".cab h1"), sp = h.querySelector("span");
+  h.classList.remove("sin-titulo", "titulo-peque");
+  if (sp.scrollWidth > sp.clientWidth + 1) h.classList.add("titulo-peque");   // primero, con la letra algo más pequeña
+  if (sp.scrollWidth > sp.clientWidth + 1) h.classList.add("sin-titulo");
+}
+window.addEventListener("resize", ajustaTitulo);
+if (window.ResizeObserver) new ResizeObserver(ajustaTitulo).observe($("hora")); else setTimeout(ajustaTitulo, 300);
 $("bajus").onclick = abreAjustes;
+// iconos de sección: los mismos trazos finos que en los Ajustes de Recordatorios
+(() => {
+  const T = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
+  const IC = { ubic: T('<path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+    radio: T('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h9"/>'),
+    comb: T('<path d="M5 20V5a2 2 0 012-2h6a2 2 0 012 2v15M4 20h12M8 7h4"/><path d="M15 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-3-3"/>'),
+    comparar: T('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    acerca: T('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>') };
+  document.querySelectorAll("#ajustes .aico").forEach(e => { e.innerHTML = IC[e.dataset.ico] || ""; });
+})();
 $("acerrar").onclick = cierraAjustes;
 $("ajustes").onclick = e => { if (e.target === $("ajustes")) cierraAjustes(); };
 $("merece").onchange = e => { S.merece = e.target.checked; guarda("merece", S.merece); $("mcampos").hidden = !S.merece; pinta(); };

@@ -54,7 +54,7 @@ object Lugares {
         try {
             con.connectTimeout = 10000
             con.readTimeout = 15000
-            con.setRequestProperty("User-Agent", "NataGasolineras/$version (https://github.com/De098/gasolineras)")
+            con.setRequestProperty("User-Agent", "NataGasolineras/$version (https://github.com/De098/nata-gasolineras)")
             if (con.responseCode != 200) throw SinRed()
             val a = JSONArray(con.inputStream.bufferedReader().readText())
             return (0 until a.length()).map { a.getJSONObject(it) }.map {

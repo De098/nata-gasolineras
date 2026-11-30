@@ -30,7 +30,7 @@ object Ruta {
         try {
             con.connectTimeout = 10000
             con.readTimeout = 30000
-            con.setRequestProperty("User-Agent", "NataGasolineras/$version (https://github.com/De098/gasolineras)")
+            con.setRequestProperty("User-Agent", "NataGasolineras/$version (https://github.com/De098/nata-gasolineras)")
             if (con.responseCode == 400) throw SinRuta()   // «NoRoute» o punto fuera de la red de carreteras
             if (con.responseCode != 200) throw SinRed()
             val j = JSONObject(con.inputStream.bufferedReader().readText())

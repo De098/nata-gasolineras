@@ -442,6 +442,72 @@ Object.assign(TEXTOS.pt, {
   ruta_red: "Não foi possível calcular o trajeto: verifique a ligação à internet.", ruta_nada: "Não foi encontrado nenhum caminho entre esses dois locais.", ruta_ubic: "Não foi possível obter a sua localização para iniciar o trajeto.",
 });
 
+// ---- 30-nov (repaso): botón Aceptar, «Acerca de» y firma, como en Recordatorios ----
+Object.assign(TEXTOS.es, {
+  aceptar: "Aceptar",
+  aj_acerca: "Acerca de",
+  version_n: "Versión {0}",
+  aj_acerca_p: "Precios oficiales del Ministerio, sin anuncios ni rastreo. Tus ajustes se quedan en este móvil.",
+  aj_licencias: "Software libre (GPL-3.0). Mapa con Leaflet (BSD-2) y © colaboradores de OpenStreetMap; búsqueda de lugares con Nominatim y rutas con OSRM. Tipografía Nunito (SIL OFL 1.1).",
+  codigo: "Código",
+  firma: "Hecho por",
+});
+Object.assign(TEXTOS.en, {
+  aceptar: "OK",
+  aj_acerca: "About",
+  version_n: "Version {0}",
+  aj_acerca_p: "Official prices from the Spanish Ministry, no ads or tracking. Your settings stay on this phone.",
+  aj_licencias: "Free software (GPL-3.0). Map with Leaflet (BSD-2) and © OpenStreetMap contributors; place search with Nominatim and routes with OSRM. Typeface: Nunito (SIL OFL 1.1).",
+  codigo: "Code",
+  firma: "Made by",
+});
+Object.assign(TEXTOS.fr, {
+  aceptar: "OK",
+  aj_acerca: "À propos",
+  version_n: "Version {0}",
+  aj_acerca_p: "Prix officiels du ministère espagnol, sans publicité ni pistage. Vos réglages restent sur ce téléphone.",
+  aj_licencias: "Logiciel libre (GPL-3.0). Carte avec Leaflet (BSD-2) et © contributeurs d’OpenStreetMap ; recherche de lieux avec Nominatim et itinéraires avec OSRM. Police : Nunito (SIL OFL 1.1).",
+  codigo: "Code",
+  firma: "Créé par",
+});
+Object.assign(TEXTOS.ca, {
+  aceptar: "D’acord",
+  aj_acerca: "Quant a",
+  version_n: "Versió {0}",
+  aj_acerca_p: "Preus oficials del Ministeri, sense anuncis ni rastreig. Els teus ajustos es queden en aquest mòbil.",
+  aj_licencias: "Programari lliure (GPL-3.0). Mapa amb Leaflet (BSD-2) i © col·laboradors d’OpenStreetMap; cerca de llocs amb Nominatim i rutes amb OSRM. Lletra: Nunito (SIL OFL 1.1).",
+  codigo: "Codi",
+  firma: "Fet per",
+});
+Object.assign(TEXTOS.de, {
+  aceptar: "OK",
+  aj_acerca: "Über",
+  version_n: "Version {0}",
+  aj_acerca_p: "Offizielle Preise des spanischen Ministeriums, ohne Werbung und Tracking. Deine Einstellungen bleiben auf diesem Handy.",
+  aj_licencias: "Freie Software (GPL-3.0). Karte mit Leaflet (BSD-2) und © OpenStreetMap-Mitwirkende; Ortssuche mit Nominatim und Routen mit OSRM. Schrift: Nunito (SIL OFL 1.1).",
+  codigo: "Code",
+  firma: "Erstellt von",
+});
+Object.assign(TEXTOS.it, {
+  aceptar: "OK",
+  aj_acerca: "Informazioni",
+  version_n: "Versione {0}",
+  aj_acerca_p: "Prezzi ufficiali del Ministero spagnolo, senza pubblicità né tracciamento. Le tue impostazioni restano su questo telefono.",
+  aj_licencias: "Software libero (GPL-3.0). Mappa con Leaflet (BSD-2) e © contributori di OpenStreetMap; ricerca dei luoghi con Nominatim e percorsi con OSRM. Carattere: Nunito (SIL OFL 1.1).",
+  codigo: "Codice",
+  firma: "Creato da",
+});
+Object.assign(TEXTOS.pt, {
+  aceptar: "OK",
+  aj_acerca: "Acerca de",
+  version_n: "Versão {0}",
+  aj_acerca_p: "Preços oficiais do Ministério espanhol, sem anúncios nem rastreio. As tuas definições ficam neste telemóvel.",
+  aj_licencias: "Software livre (GPL-3.0). Mapa com Leaflet (BSD-2) e © colaboradores do OpenStreetMap; pesquisa de locais com Nominatim e rotas com OSRM. Tipo de letra: Nunito (SIL OFL 1.1).",
+  codigo: "Código",
+  firma: "Feito por",
+});
+
+
 /** Idioma de la página: "es", "en", "fr", "ca", "de", "it" o "pt". */
 const IDIOMA = (() => {
   const SIMILARES = ["es", "gl", "eu"];   // gallego y euskera: castellano

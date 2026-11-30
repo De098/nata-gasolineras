@@ -121,6 +121,10 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
 
+        /** Versión de la app, para «Acerca de» en Ajustes. */
+        @JavascriptInterface
+        fun version(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+
         /** Factor de letra de Android; la página lo aplica como zoom CSS (como Recordatorios). */
         @JavascriptInterface
         fun escala(): Float = resources.configuration.fontScale
@@ -288,6 +292,11 @@ class MainActivity : Activity() {
             }
         }
 
-        override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean = r.url.host != HOST
+        // los enlaces de fuera (firma, código en GitHub) se abren en el navegador, nunca dentro de la app
+        override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+            if (r.url.host == HOST) return false
+            try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (_: Exception) {}
+            return true
+        }
     }
 }
