@@ -160,11 +160,22 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 #ajustes .combx:active { background: none; opacity: .7; }
 #ajustes .combx i { flex: none; width: 26px; height: 26px; margin-left: 8px; border-radius: 50%; border: 2px solid var(--linea); box-sizing: border-box; }
 #ajustes .combx.on i { border: 0; background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
-#ajustes .aacab { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; }
-#ajustes .aacab img { width: 40px; height: 46px; flex: none; }
-#ajustes .aacab b { display: block; font-size: 1.05rem; font-weight: 800; }
-#ajustes .aacab small { color: var(--suave); font-size: .85rem; }
-#ajustes .aacerca .anota { padding-bottom: 8px; }
+/* «Acerca de»: en Ajustes solo una fila; al tocarla se abre su propia ventana centrada (como en Recordatorios y Cartera) */
+#ajustes .aacerca-nom { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+#ajustes .afila-acerca { margin-top: 18px; }
+#acercadlg { z-index: 2001; }
+#acercadlg .acerca-caja { max-width: 380px; border: 0; align-items: center; text-align: center; padding: 26px 20px 18px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35); overflow-y: auto; }
+#acercadlg .acerca-logo { width: 72px; height: 82px; margin-bottom: 10px; }
+#acercadlg .acerca-nom { font-size: 1.3rem; font-weight: 800; }
+#acercadlg .acerca-ver { color: var(--suave); font-size: .9rem; margin: 2px 0 14px; }
+#acercadlg p.acerca-txt { margin: 0 0 8px; font-size: .85rem; color: var(--suave); }
+#acercadlg .acerca-codigo { margin: 10px 0 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px;
+  border-radius: 22px; background: var(--tarjeta); color: var(--acento); font-weight: 700; text-decoration: none; }
+#acercadlg .acerca-firma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem;
+  text-decoration: none; margin-bottom: 12px; }
+#acercadlg .acerca-firma b { color: var(--texto); font-weight: 800; }
+#acercadlg #acercacerrar { width: 100%; min-height: 44px; border-radius: 22px; border: 0; }
 #ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
 #ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; border: 0; }
 /* firma abajo del todo en el medio, como en las demás apps */
@@ -225,15 +236,23 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
         <label class="campo acampo"><span data-t="merece_lit"></span><input id="mlit" inputmode="decimal" autocomplete="off"></label>
       </div>
     </div>
-    <h3 class="asec"><span class="aico" data-ico="acerca"></span><span data-t="aj_acerca">Acerca de</span></h3>
-    <div class="agrupo aacerca">
-      <div class="aacab"><img src="/logo.svg" alt=""><div><b data-t="app">Gasolineras</b><small id="aversion"></small></div></div>
-      <p class="anota" data-t="aj_acerca_p"></p>
-      <p class="anota" data-t="aj_licencias"></p>
-      <a class="acampo aboton" href="https://github.com/De098/nata-gasolineras"><span data-t="codigo">Código</span><em>GitHub</em></a>
+    <!-- «Acerca de» va aparte: aquí solo la fila; al tocarla se abre su propia ventana -->
+    <div class="agrupo afila-acerca">
+      <button type="button" class="acampo aboton" id="ajacerca"><span class="aacerca-nom"><span class="aico" data-ico="acerca"></span><span data-t="aj_acerca">Acerca de</span></span><em></em></button>
     </div>
   </div>
   <div class="apie"><button class="primario" id="acerrar" data-t="aceptar">Aceptar</button></div>
+</div></div>
+<!-- «Acerca de»: ventana propia encima de Ajustes, logo grande en medio, todo centrado -->
+<div id="acercadlg" class="modal" hidden><div class="caja acerca-caja" role="dialog" aria-modal="true">
+  <img class="acerca-logo" src="/logo.svg" alt="">
+  <b class="acerca-nom" data-t="app">Gasolineras</b>
+  <small class="acerca-ver" id="aversion"></small>
+  <p class="acerca-txt" data-t="aj_acerca_p"></p>
+  <p class="acerca-txt" data-t="aj_licencias"></p>
+  <a class="acerca-codigo" href="https://github.com/De098/nata-gasolineras"><span data-t="codigo">Código</span>&nbsp;·&nbsp;GitHub</a>
+  <a class="acerca-firma" href="https://github.com/De098"><span data-t="firma">Hecho por</span>&nbsp;<b>De098</b></a>
+  <button class="primario" id="acercacerrar" data-t="cerrar">Cerrar</button>
 </div></div>
 <div id="addc" class="modal" hidden><div class="caja" role="dialog" aria-modal="true">
   <div class="acab"><b data-t="aj_mas">Más combustibles</b><button id="ccerrar" data-t="cerrar">Cerrar</button></div>
@@ -352,6 +371,7 @@ window.atras = function () {
   if (!$("buscador").hidden) { cierraBuscador(); return true; }
   if (!$("ruta").hidden) { $("ruta").hidden = true; return true; }
   if (!$("addc").hidden) { $("addc").hidden = true; return true; }
+  if (!$("acercadlg").hidden) { $("acercadlg").hidden = true; return true; }   // atrás cierra solo «Acerca de»
   if (!$("ajustes").hidden) { cierraAjustes(); return true; }   // como en Recordatorios: atrás cierra Ajustes del tirón
   if (S.ruta) { quitaRuta(); return true; }
   if (S.otro) { quitaOtro(); return true; }
@@ -695,7 +715,7 @@ function abreAjustes() {
 }
 function cierraAjustes() {
   if ($("ajustes").hidden) return;
-  $("ajustes").hidden = true;
+  $("acercadlg").hidden = true; $("ajustes").hidden = true;
   if (sucio) { sucio = false; cargar(false); } else pinta();
 }
 // el título de la cabecera: entero (si hace falta, con letra más pequeña) o nada (con la hora y los cuatro botones no suele caber en un móvil)
@@ -720,6 +740,11 @@ $("bajus").onclick = abreAjustes;
 })();
 $("acerrar").onclick = cierraAjustes;
 $("ajustes").onclick = e => { if (e.target === $("ajustes")) cierraAjustes(); };
+// «Acerca de»: su propia ventana encima de Ajustes; «Cerrar», tocar fuera o Escape la cierran
+$("ajacerca").onclick = () => { $("acercadlg").hidden = false; };
+$("acercacerrar").onclick = () => { $("acercadlg").hidden = true; };
+$("acercadlg").onclick = e => { if (e.target === $("acercadlg")) $("acercadlg").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("acercadlg").hidden) $("acercadlg").hidden = true; });
 $("merece").onchange = e => { S.merece = e.target.checked; guarda("merece", S.merece); $("mcampos").hidden = !S.merece; pinta(); };
 // campo numérico con coma o punto, limitado a [min, max]; si no vale, vuelve al valor guardado
 function campoNum(id, clave, min, max) {
