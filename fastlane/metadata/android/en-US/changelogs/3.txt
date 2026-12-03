@@ -1,0 +1,1 @@
+The app is now called "Nata Gasolineras" (it still shows as "Gasolineras" in the app drawer).
