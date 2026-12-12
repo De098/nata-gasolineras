@@ -1,0 +1,5 @@
+New settings, in a centred window.
+More fuels: CNG, LNG, hydrogen, AdBlue and others.
+Hide the brands you don't want.
+Compare each price with the local average.
+Fixed: with large text, the sort buttons no longer run off the screen.
