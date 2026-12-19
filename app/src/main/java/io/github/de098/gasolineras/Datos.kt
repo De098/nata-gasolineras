@@ -101,6 +101,12 @@ object Datos {
             val nuevo = descargar(c)
             memoria = nuevo
             return nuevo.second
+        } catch (e: Ministerio.SinNovedad) {
+            // el Ministerio sigue sin los precios de ahora y lo de ayer ya está guardado: se enseña tal cual
+            // (y cuenta como mirado ahora: no se vuelve a preguntar hasta dentro de 15 min)
+            if (viejo == null) throw ErrorUsuario(s(R.string.err_sin_datos))
+            memoria = Pair(System.currentTimeMillis(), viejo.second)
+            return viejo.second
         } catch (e: Exception) {
             if (viejo != null) return Resultado(viejo.second.lista, viejo.second.fecha, true)
             throw ErrorUsuario(s(R.string.err_sin_datos))
