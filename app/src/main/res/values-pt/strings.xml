@@ -24,6 +24,8 @@
     <string name="err_precios">Não foi possível ler os preços.</string>
     <!-- 1: día, 2: mes (número), 3: hora, 4: minutos, 5: mes (abreviado) -->
     <string name="fmt_fecha">%1$d %5$s às %3$d:%4$s</string>
+    <!-- precios de un día cerrado (archivo del Ministerio) cuando no da los de ahora: %1$d día, %2$d mes, %3$s mes en letra -->
+    <string name="fmt_fecha_dia">preços de %1$d %3$s (o Ministério não dá os de hoje)</string>
     <string-array name="meses_cortos">
         <item>jan.</item><item>fev.</item><item>mar.</item><item>abr.</item><item>mai.</item><item>jun.</item>
         <item>jul.</item><item>ago.</item><item>set.</item><item>out.</item><item>nov.</item><item>dez.</item>

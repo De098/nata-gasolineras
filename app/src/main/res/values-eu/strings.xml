@@ -22,6 +22,8 @@
     <string name="err_vacia">Respuesta vacía</string>
     <string name="err_precios">No se han podido leer los precios.</string>
     <string name="fmt_fecha">%1$d/%2$d a las %3$d:%4$s</string>
+    <!-- precios de un día cerrado (archivo del Ministerio) cuando no da los de ahora: %1$d día, %2$d mes, %3$s mes en letra -->
+    <string name="fmt_fecha_dia">precios del %1$d/%2$d (el Ministerio no da los de hoy)</string>
     <string-array name="meses_cortos">
         <item>ene</item><item>feb</item><item>mar</item><item>abr</item><item>may</item><item>jun</item>
         <item>jul</item><item>ago</item><item>sep</item><item>oct</item><item>nov</item><item>dic</item>
