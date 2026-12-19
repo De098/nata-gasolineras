@@ -164,13 +164,13 @@ object Datos {
     }
 
     private fun descargar(c: Context): Pair<Long, Resultado> {
-        val guardada = cargar(c)?.second?.fecha ?: ""
+        val antes = cargar(c)?.second   // lo guardado: su fecha y su lista (ficha de las gasolineras para el Geoportal)
         val destino = archivo(c)
         val tmp = File(destino.parentFile, "estaciones.json.tmp")
         tmp.delete()   // resto de una descarga a medias
         try {
             // la dirección del Ministerio y el plan B de los precios de ayer, en Ministerio.kt
-            val (lista, fecha) = Ministerio.bajar(c, guardada, ::leer)
+            val (lista, fecha) = Ministerio.bajar(c, antes?.fecha ?: "", antes?.lista, ::leer)
             if (lista.isEmpty()) throw ErrorUsuario(s(R.string.err_vacia))
             // a disco va únicamente la versión compactada
             val salida = JSONArray()
