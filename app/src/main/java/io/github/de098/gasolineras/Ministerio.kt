@@ -14,31 +14,41 @@ import java.util.zip.GZIPInputStream
  *
  * 19-dic-2026: el Ministerio movió el servicio de sedeaplicaciones.minetur.gob.es (da 503) a
  * energia.serviciosmin.gob.es, que a ratos contesta con la lista de ahora vacía. Por eso:
- *  1. La dirección no va fija: el Geoportal oficial dice cuál es la vigente (se pregunta cada 12 h). Si la vuelven
- *     a cambiar, la app la sigue sola. Además se prueban la conocida y la antigua.
+ *  1. La dirección no va fija: el Geoportal oficial dice cuál es la vigente (se pregunta cada hora y, además, en
+ *     cuanto ninguna dirección da precios). Si la vuelven a cambiar, la app la sigue sola. Además se prueban la
+ *     conocida y la antigua.
  *  2. Si ninguna da los precios de ahora, se bajan los del último día cerrado (ayer; si no, anteayer) del archivo
  *     histórico del propio Ministerio. Su fecha va SIN hora («18/12/2026») y fechaCorta la enseña como
- *     «precios del 18 dic (hoy el Ministerio no los da)».
+ *     «precios del 18/12 (el Ministerio no da los de hoy)». Si los de ese día ya están guardados, no se vuelven a
+ *     bajar (SinNovedad) y se sigue enseñando lo guardado tal cual.
  */
 object Ministerio {
     private const val GEOPORTAL = "https://geoportalgasolineras.es/rest/properties/urlSedeAplicaciones"
     private const val CONOCIDA = "https://energia.serviciosmin.gob.es"
     private const val ANTIGUA = "https://sedeaplicaciones.minetur.gob.es"
     private const val RUTA = "/ServiciosRESTCarburantes/PreciosCarburantes/"
-    private const val CADA_CUANTO = 12L * 60 * 60 * 1000          // preguntar al Geoportal
-    private const val VIGENCIA_OTRO_DIA = 60L * 60 * 1000          // con precios de ayer, volver a probar cada hora
+    private const val CADA_CUANTO = 60L * 60 * 1000               // preguntar al Geoportal cada hora
+    private const val SI_FALLA = 5L * 60 * 1000                   // y si nada da precios, otra vez (como mucho cada 5 min)
+    private const val VIGENCIA_OTRO_DIA = 15L * 60 * 1000         // con precios de ayer, mirar cada 15 min si ya están los de ahora
 
-    /** Cuánto vale lo guardado: los precios de ayer se vuelven a pedir cada hora (por si ya han vuelto los de ahora). */
+    /**
+     * No hay precios nuevos, pero no es un fallo: el Ministerio sigue sin dar los de ahora y los del último día
+     * cerrado ya están guardados. Se enseña lo guardado sin «sin red» ni «web caída».
+     */
+    class SinNovedad : Exception("sin precios nuevos")
+
+    /** Cuánto vale lo guardado: con precios de ayer se mira cada 15 min si ya están los de ahora (es poco: unos bytes). */
     fun vigencia(fecha: String, normal: Long): Long = if (deOtroDia(fecha)) minOf(normal, VIGENCIA_OTRO_DIA) else normal
 
     /** Fecha sin hora = precios de un día cerrado (el archivo histórico), no los de ahora. */
     fun deOtroDia(fecha: String): Boolean = Regex("^\\d+/\\d+/\\d+$").matches(fecha.trim())
 
     /** Direcciones a probar, en orden y sin repetir: la que anuncia el Geoportal, la conocida y la antigua. */
-    private fun bases(c: Context): List<String> {
+    private fun bases(c: Context, fallo: Boolean = false): List<String> {
         val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
         var dir = p.getString("min_dir", "") ?: ""
-        if (System.currentTimeMillis() - p.getLong("min_dir_t", 0) > CADA_CUANTO) {
+        val hace = System.currentTimeMillis() - p.getLong("min_dir_t", 0)
+        if (hace > CADA_CUANTO || (fallo && hace > SI_FALLA)) {
             try {
                 val con = URL(GEOPORTAL).openConnection() as HttpURLConnection
                 try {
@@ -48,10 +58,9 @@ object Ministerio {
                         val m = Regex("<urlSedeAplicaciones>\\s*(https://[^<\\s]+?)/?\\s*</urlSedeAplicaciones>").find(t)
                         val u = m?.groupValues?.get(1) ?: ""
                         // solo direcciones del Gobierno (.gob.es): nunca se manda la petición a cualquier sitio
-                        if (Regex("^https://[a-z0-9.-]+\\.gob\\.es$").matches(u)) {
-                            dir = u
-                            p.edit().putString("min_dir", u).putLong("min_dir_t", System.currentTimeMillis()).apply()
-                        }
+                        if (Regex("^https://[a-z0-9.-]+\\.gob\\.es$").matches(u)) dir = u
+                        // contestó: hasta la próxima vez vale lo que diga (o lo guardado si no trae nada válido)
+                        p.edit().putString("min_dir", dir).putLong("min_dir_t", System.currentTimeMillis()).apply()
                     }
                 } finally { con.disconnect() }
             } catch (_: Exception) { /* sin Geoportal: se usa la guardada y las de siempre */ }
@@ -66,23 +75,29 @@ object Ministerio {
      * precios, ErrorUsuario (la web del Ministerio falla, no el móvil).
      */
     fun bajar(c: Context, guardada: String, leer: (Reader) -> Pair<List<Est>, String>): Pair<List<Est>, String> {
-        val bases = bases(c)
         val contestan = ArrayList<String>()
+        val probadas = ArrayList<String>()
         var conexion: Exception? = null
         var codigo = 0
-        // 1) precios de ahora
-        for (b in bases) {
-            try {
-                val r = pedir(b + RUTA + "EstacionesTerrestres/", leer) { contestan += b }
-                if (r.first.isNotEmpty()) return r
-            } catch (e: CodigoHttp) { codigo = e.codigo } catch (e: IOException) { if (b !in contestan) conexion = e }
+        // 1) precios de ahora; si ninguna dirección los da, se vuelve a preguntar al Geoportal por si la han cambiado
+        for (fallo in listOf(false, true)) {
+            if (fallo && contestan.isEmpty()) break   // no contesta nada: es la conexión del móvil, no una dirección nueva
+            for (b in bases(c, fallo)) {
+                if (b in probadas) continue
+                probadas += b
+                try {
+                    val r = pedir(b + RUTA + "EstacionesTerrestres/", leer) { contestan += b }
+                    if (r.first.isNotEmpty()) return r
+                } catch (e: CodigoHttp) { codigo = e.codigo
+                } catch (e: Exception) { if (b !in contestan) conexion = e }   // si contestó, era una respuesta rara: a por la siguiente
+            }
         }
         if (contestan.isEmpty()) throw (conexion ?: IOException("sin conexión"))
         // 2) sin precios de ahora: los del último día cerrado, solo de las direcciones que contestan
         val hoy = LocalDate.now()
         for (dias in 1L..2L) {
             val dia = hoy.minusDays(dias)
-            if (!mejorQue(dia, guardada)) break
+            if (!mejorQue(dia, guardada)) throw SinNovedad()   // ya está guardado lo de ese día (o algo más nuevo)
             for (b in contestan) {
                 try {
                     val r = pedir(b + RUTA + "EstacionesTerrestresHist/" + dia.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")), leer) {}
@@ -93,12 +108,12 @@ object Ministerio {
         throw ErrorUsuario(if (codigo != 0) Datos.s(R.string.err_ministerio, codigo) else Datos.s(R.string.err_vacia))
     }
 
-    /** ¿Los precios del día cerrado «dia» son más nuevos que lo guardado? Los de ahora de ese mismo día ganan. */
+    /** ¿Los precios del día cerrado «dia» son más nuevos que lo guardado? Si son del mismo día, gana lo guardado. */
     private fun mejorQue(dia: LocalDate, guardada: String): Boolean {
         val m = Regex("^\\s*(\\d+)/(\\d+)/(\\d+)").find(guardada) ?: return true
         val (d, me, a) = m.destructured
         val g = try { LocalDate.of(a.toInt(), me.toInt(), d.toInt()) } catch (_: Exception) { return true }
-        return if (deOtroDia(guardada)) !dia.isBefore(g) else dia.isAfter(g)
+        return dia.isAfter(g)
     }
 
     /** El Ministerio contestó con un código de error (503…). */
