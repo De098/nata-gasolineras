@@ -17,13 +17,20 @@ import java.util.zip.GZIPInputStream
  *  1. La dirección no va fija: el Geoportal oficial dice cuál es la vigente (se pregunta cada hora y, además, en
  *     cuanto ninguna dirección da precios). Si la vuelven a cambiar, la app la sigue sola. Además se prueban la
  *     conocida y la antigua.
- *  2. Si ninguna da los precios de ahora, se bajan los del último día cerrado (ayer; si no, anteayer) del archivo
- *     histórico del propio Ministerio. Su fecha va SIN hora («18/12/2026») y fechaCorta la enseña como
- *     «precios del 18/12 (el Ministerio no da los de hoy)». Si los de ese día ya están guardados, no se vuelven a
- *     bajar (SinNovedad) y se sigue enseñando lo guardado tal cual.
+ *  2. Si ninguna da los precios de ahora (20-dic: la lista sale vacía), los PRECIOS DE AHORA de los 5 combustibles
+ *     de siempre salen de la búsqueda del mapa del Geoportal (busquedaEstacionesMapa: id = IDEESS, precio y
+ *     posición; 1,5 MB por combustible, toda España). Nombre, dirección y horario salen de la ficha del último día
+ *     cerrado (archivo histórico, ayer o anteayer, 12 MB): se baja como mucho una vez al día y si no, se reutiliza
+ *     lo guardado. Los combustibles poco comunes se quedan con el precio de la ficha.
+ *  3. Si el Geoportal tampoco da precios, quedan los del último día cerrado. Su fecha va SIN hora («18/12/2026») y
+ *     fechaCorta la enseña como «precios del 18/12 (el Ministerio no da los de hoy)». Si los de ese día ya están
+ *     guardados, no se vuelven a bajar (SinNovedad) y se sigue enseñando lo guardado tal cual.
  */
 object Ministerio {
     private const val GEOPORTAL = "https://geoportalgasolineras.es/rest/properties/urlSedeAplicaciones"
+    private const val MAPA = "https://geoportalgasolineras.es/rest/busquedaEstacionesMapa"
+    /** Número de producto del Geoportal de los 5 combustibles de siempre (95, 98, diésel, diésel+, GLP), en el orden de Datos.CLAVES. */
+    private val PRODUCTOS = intArrayOf(1, 3, 4, 5, 17)
     private const val CONOCIDA = "https://energia.serviciosmin.gob.es"
     private const val ANTIGUA = "https://sedeaplicaciones.minetur.gob.es"
     private const val RUTA = "/ServiciosRESTCarburantes/PreciosCarburantes/"
@@ -70,11 +77,12 @@ object Ministerio {
 
     /**
      * Baja los precios de toda España. leer() recibe el JSON (ya sin gzip ni BOM) y devuelve la lista y la fecha.
-     * guardada: fecha de lo que ya hay en el móvil ("" si nada): los precios de ayer no sustituyen a otros más nuevos.
+     * guardada / guardadas: fecha y lista de lo que ya hay en el móvil ("" y null si nada): los precios de ayer no
+     * sustituyen a otros más nuevos, y la lista sirve de ficha de las gasolineras para los precios del Geoportal.
      * Errores: si ninguna dirección contesta, el fallo de conexión tal cual (IOException); si contestan pero sin
      * precios, ErrorUsuario (la web del Ministerio falla, no el móvil).
      */
-    fun bajar(c: Context, guardada: String, leer: (Reader) -> Pair<List<Est>, String>): Pair<List<Est>, String> {
+    fun bajar(c: Context, guardada: String, guardadas: List<Est>?, leer: (Reader) -> Pair<List<Est>, String>): Pair<List<Est>, String> {
         val contestan = ArrayList<String>()
         val probadas = ArrayList<String>()
         var conexion: Exception? = null
@@ -93,19 +101,113 @@ object Ministerio {
             }
         }
         if (contestan.isEmpty()) throw (conexion ?: IOException("sin conexión"))
-        // 2) sin precios de ahora: los del último día cerrado, solo de las direcciones que contestan
+        // 2) ficha de las gasolineras: la del último día cerrado, bajada como mucho una vez al día
+        val p = c.getSharedPreferences("gasolineras", Context.MODE_PRIVATE)
         val hoy = LocalDate.now()
-        for (dias in 1L..2L) {
-            val dia = hoy.minusDays(dias)
-            if (!mejorQue(dia, guardada)) throw SinNovedad()   // ya está guardado lo de ese día (o algo más nuevo)
-            for (b in contestan) {
-                try {
-                    val r = pedir(b + RUTA + "EstacionesTerrestresHist/" + dia.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")), leer) {}
-                    if (r.first.isNotEmpty()) return Pair(r.first, dia.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
-                } catch (_: Exception) {}
+        val fichaDe = try { LocalDate.parse(p.getString("min_ficha", "") ?: "") } catch (_: Exception) { null }
+        var ficha: List<Est>? = null
+        var diaFicha: LocalDate? = null
+        if (guardadas.isNullOrEmpty() || fichaDe == null || fichaDe.isBefore(hoy.minusDays(1))) {
+            loop@ for (dias in 1L..2L) {
+                val dia = hoy.minusDays(dias)
+                if (fichaDe != null && !dia.isAfter(fichaDe) && !guardadas.isNullOrEmpty()) break   // la guardada ya es igual de nueva
+                for (b in contestan) {
+                    try {
+                        val r = pedir(b + RUTA + "EstacionesTerrestresHist/" + dia.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")), leer) {}
+                        if (r.first.isNotEmpty()) {
+                            ficha = r.first; diaFicha = dia
+                            p.edit().putString("min_ficha", dia.toString()).apply()
+                            break@loop
+                        }
+                    } catch (_: Exception) {}
+                }
             }
         }
+        val base = ficha ?: guardadas
+        // 3) precios de ahora del Geoportal sobre la ficha
+        if (!base.isNullOrEmpty()) {
+            val ahora = preciosMapa()
+            if (ahora != null) {
+                val lista = base.map { e ->
+                    val pr = e.precios.copyOf()
+                    // no sale en la lista de ese combustible = no lo vende; si esa lista no llegó, queda el precio de la ficha
+                    for (i in PRODUCTOS.indices) if (ahora[i].isNotEmpty()) pr[i] = ahora[i][e.id] ?: 0.0
+                    Est(e.id, e.rotulo, e.dir, e.loc, e.horario, e.lat, e.lon, pr)
+                }.filter { e -> e.precios.any { it > 0 } }
+                if (lista.isNotEmpty())
+                    return Pair(lista, java.time.LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")))
+            }
+        }
+        // 4) sin Geoportal: los precios del último día cerrado
+        val f = ficha; val d = diaFicha
+        if (f != null && d != null && mejorQue(d, guardada)) return Pair(f, d.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+        // lo guardado es de estos últimos días: se enseña tal cual; si es más viejo, que se vea el aviso de fallo
+        if (!guardadas.isNullOrEmpty() && !mejorQue(hoy.minusDays(2), guardada)) throw SinNovedad()
         throw ErrorUsuario(if (codigo != 0) Datos.s(R.string.err_ministerio, codigo) else Datos.s(R.string.err_vacia))
+    }
+
+    /**
+     * Precios de ahora del Geoportal para los 5 combustibles de siempre, pedidos a la vez: por cada uno, IDEESS → precio.
+     * null si no llega ninguno; si falla solo alguno, su mapa va vacío (y ese combustible se queda con el de la ficha).
+     */
+    private fun preciosMapa(): List<Map<String, Double>>? {
+        val hilos = java.util.concurrent.Executors.newFixedThreadPool(PRODUCTOS.size)
+        try {
+            val tareas = PRODUCTOS.map { prod -> hilos.submit<Map<String, Double>?> { try { mapa(prod) } catch (_: Exception) { null } } }
+            val r = tareas.map { it.get() }
+            if (r.all { it.isNullOrEmpty() }) return null
+            return r.map { it ?: emptyMap() }
+        } finally { hilos.shutdownNow() }
+    }
+
+    /** Lista del mapa del Geoportal de un combustible para toda España: {"estaciones":{"listaEstaciones":[{"id":1,"precio":1.349,…}]}}. */
+    private fun mapa(producto: Int): Map<String, Double> {
+        val filtro = org.json.JSONObject().put("tipoEstacion", "EESS").put("idProducto", producto)
+            .put("idProvincia", org.json.JSONObject.NULL).put("idMunicipio", org.json.JSONObject.NULL).put("rotulo", "")
+            .put("eessEconomicas", false).put("conPlanesDescuento", false).put("horarioInicial", "").put("horarioFinal", "")
+            .put("calle", "").put("numero", "").put("codPostal", "").put("tipoVenta", org.json.JSONObject.NULL)
+            .put("tipoServicio", org.json.JSONObject.NULL).put("idOperador", org.json.JSONObject.NULL).put("nombrePlan", "")
+            .put("idTipoDestinatario", org.json.JSONObject.NULL).put("x0", "").put("y0", "").put("x1", "").put("y1", "")
+        val con = URL(MAPA).openConnection() as HttpURLConnection
+        try {
+            con.connectTimeout = 15000
+            con.readTimeout = 60000
+            con.requestMethod = "POST"
+            con.doOutput = true
+            con.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            con.setRequestProperty("Accept", "application/json")   // sin esto contesta en XML
+            con.outputStream.use { it.write(filtro.toString().toByteArray(Charsets.UTF_8)) }
+            if (con.responseCode != 200) throw CodigoHttp(con.responseCode)
+            val r = HashMap<String, Double>(12000)
+            android.util.JsonReader(java.io.InputStreamReader(java.io.BufferedInputStream(con.inputStream), Charsets.UTF_8)).use { jr ->
+                jr.beginObject()
+                while (jr.hasNext()) {
+                    if (jr.nextName() != "estaciones") { jr.skipValue(); continue }
+                    jr.beginObject()
+                    while (jr.hasNext()) {
+                        if (jr.nextName() != "listaEstaciones") { jr.skipValue(); continue }
+                        jr.beginArray()
+                        while (jr.hasNext()) {
+                            var id = ""; var precio = 0.0
+                            jr.beginObject()
+                            while (jr.hasNext()) {
+                                when (jr.nextName()) {
+                                    "id" -> if (jr.peek() == android.util.JsonToken.NULL) jr.nextNull() else id = jr.nextString()
+                                    "precio" -> if (jr.peek() == android.util.JsonToken.NULL) jr.nextNull() else precio = jr.nextString().replace(',', '.').toDoubleOrNull() ?: 0.0
+                                    else -> jr.skipValue()
+                                }
+                            }
+                            jr.endObject()
+                            if (id.isNotEmpty() && precio > 0) r[id] = precio
+                        }
+                        jr.endArray()
+                    }
+                    jr.endObject()
+                }
+                jr.endObject()
+            }
+            return r
+        } finally { con.disconnect() }
     }
 
     /** ¿Los precios del día cerrado «dia» son más nuevos que lo guardado? Si son del mismo día, gana lo guardado. */
