@@ -28,7 +28,6 @@ class Resultado(val lista: List<Est>, val fecha: String, val sinRed: Boolean)
  * cada descarga se escribe en un temporal y se renombra encima del anterior; si falla, se conserva el anterior.
  */
 object Datos {
-    private const val URL_API = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
     private const val VIGENCIA = 30L * 60 * 1000   // 30 minutos
     val CLAVES = listOf("Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A", "Precio Gasoleo Premium", "Precio Gases licuados del petróleo")
     /** Combustibles poco comunes (índices 5 en adelante, en este orden: la página usa los mismos números). */
@@ -82,7 +81,7 @@ object Datos {
     @Synchronized
     fun obtener(c: Context, forzar: Boolean): Resultado {
         val viejo = cargar(c)
-        if (!forzar && viejo != null && System.currentTimeMillis() - viejo.first < VIGENCIA) return viejo.second
+        if (!forzar && viejo != null && System.currentTimeMillis() - viejo.first < Ministerio.vigencia(viejo.second.fecha, VIGENCIA)) return viejo.second
         try {
             val nuevo = descargar(c)
             memoria = nuevo
@@ -113,69 +112,68 @@ object Datos {
     private fun cadena(jr: JsonReader): String =
         if (jr.peek() == JsonToken.NULL) { jr.nextNull(); "" } else if (jr.peek() == JsonToken.STRING || jr.peek() == JsonToken.NUMBER) jr.nextString() else { jr.skipValue(); "" }
 
+    /** Lee el JSON del Ministerio (ya abierto por Ministerio.bajar): lista de gasolineras y fecha de los datos. */
+    private fun leer(rd: java.io.Reader): Pair<List<Est>, String> {
+        val lista = ArrayList<Est>(12000)
+        var fecha = ""
+        val jr = JsonReader(rd)
+        jr.beginObject()
+        while (jr.hasNext()) {
+            when (jr.nextName()) {
+                "Fecha" -> fecha = cadena(jr)
+                "ListaEESSPrecio" -> {
+                    jr.beginArray()
+                    while (jr.hasNext()) {
+                        val o = HashMap<String, String>()
+                        jr.beginObject()
+                        while (jr.hasNext()) {
+                            val k = jr.nextName()
+                            if (k in USADOS) o[k] = cadena(jr) else jr.skipValue()
+                        }
+                        jr.endObject()
+                        estacion(o)?.let { lista += it }
+                    }
+                    jr.endArray()
+                }
+                else -> jr.skipValue()
+            }
+        }
+        jr.endObject()
+        return Pair(lista, fecha)
+    }
+
     private fun descargar(c: Context): Pair<Long, Resultado> {
+        val guardada = cargar(c)?.second?.fecha ?: ""
         val destino = archivo(c)
         val tmp = File(destino.parentFile, "estaciones.json.tmp")
         tmp.delete()   // resto de una descarga a medias
-        val con = URL(URL_API).openConnection() as HttpURLConnection
         try {
-            con.connectTimeout = 15000
-            con.readTimeout = 60000
-            con.setRequestProperty("Accept-Encoding", "gzip")
-            con.setRequestProperty("Accept", "application/json")
-            if (con.responseCode != 200) throw ErrorUsuario(s(R.string.err_ministerio, con.responseCode))
-            var flujo = con.inputStream
-            if ("gzip".equals(con.contentEncoding, true)) flujo = GZIPInputStream(flujo)
-            // se lee en flujo (son unos 12 MB): el JSON original nunca está entero en memoria ni en disco;
-            // a disco va únicamente la versión compactada
-            val buf = java.io.BufferedInputStream(flujo)
-            buf.mark(3)   // saltar el BOM de UTF-8 si lo trae
-            if (!(buf.read() == 0xEF && buf.read() == 0xBB && buf.read() == 0xBF)) buf.reset()
-            val salida = JSONArray()
-            val lista = ArrayList<Est>(12000)
-            var fecha = ""
-            val jr = JsonReader(InputStreamReader(buf, Charsets.UTF_8))
-            try {
-                jr.beginObject()
-                while (jr.hasNext()) {
-                    when (jr.nextName()) {
-                        "Fecha" -> fecha = cadena(jr)
-                        "ListaEESSPrecio" -> {
-                            jr.beginArray()
-                            while (jr.hasNext()) {
-                                val o = HashMap<String, String>()
-                                jr.beginObject()
-                                while (jr.hasNext()) {
-                                    val k = jr.nextName()
-                                    if (k in USADOS) o[k] = cadena(jr) else jr.skipValue()
-                                }
-                                jr.endObject()
-                                val e = estacion(o) ?: continue
-                                lista += e
-                                val r = JSONArray().put(e.id).put(e.rotulo).put(e.dir).put(e.loc).put(e.horario).put(e.lat).put(e.lon)
-                                for (p in e.precios) r.put(p)
-                                salida.put(r)
-                            }
-                            jr.endArray()
-                        }
-                        else -> jr.skipValue()
-                    }
-                }
-                jr.endObject()
-            } finally { jr.close() }
+            // la dirección del Ministerio y el plan B de los precios de ayer, en Ministerio.kt
+            val (lista, fecha) = Ministerio.bajar(c, guardada, ::leer)
             if (lista.isEmpty()) throw ErrorUsuario(s(R.string.err_vacia))
+            // a disco va únicamente la versión compactada
+            val salida = JSONArray()
+            for (e in lista) {
+                val r = JSONArray().put(e.id).put(e.rotulo).put(e.dir).put(e.loc).put(e.horario).put(e.lat).put(e.lon)
+                for (p in e.precios) r.put(p)
+                salida.put(r)
+            }
             val ahora = System.currentTimeMillis()
             tmp.writeText(JSONObject().put("t", ahora).put("fecha", fecha).put("e", salida).toString())
             if (!tmp.renameTo(destino)) { destino.delete(); tmp.renameTo(destino) }
             return Pair(ahora, Resultado(lista, fecha, false))
         } finally {
-            con.disconnect()
             tmp.delete()
         }
     }
 
     /** «15/11/2026 0:41:12» → «15/11 a las 0:41» (castellano) o «15 Nov at 00:41» (inglés). */
     fun fechaCorta(f: String): String {
+        // sin hora = precios de un día cerrado (ver Ministerio.kt): «precios del 18/12 (el Ministerio no da los de hoy)»
+        Regex("^(\\d+)/(\\d+)/\\d+$").find(f.trim())?.let { d ->
+            val (dia, mes) = d.destructured
+            return s(R.string.fmt_fecha_dia, dia.toInt(), mes.toInt(), ctx!!.resources.getStringArray(R.array.meses_cortos)[(mes.toInt() - 1).coerceIn(0, 11)])
+        }
         val m = Regex("(\\d+)/(\\d+)/\\d+\\s+(\\d+):(\\d+)").find(f) ?: return f
         val (d, mes, h, mi) = m.destructured
         val nombreMes = ctx!!.resources.getStringArray(R.array.meses_cortos)[(mes.toInt() - 1).coerceIn(0, 11)]
