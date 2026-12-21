@@ -154,7 +154,11 @@ object Ministerio {
         val hilos = java.util.concurrent.Executors.newFixedThreadPool(PRODUCTOS.size)
         try {
             val tareas = PRODUCTOS.map { prod -> hilos.submit<Map<String, Double>?> { try { mapa(prod) } catch (_: Exception) { null } } }
-            val r = tareas.map { it.get() }
+            // el que no llegue se pide otra vez: si no, ese combustible saldría con el precio viejo y la hora de ahora
+            val r = tareas.map { it.get() }.let { a ->
+                if (a.all { it.isNullOrEmpty() }) a
+                else a.mapIndexed { i, m -> if (m.isNullOrEmpty()) try { mapa(PRODUCTOS[i]) } catch (_: Exception) { null } else m }
+            }
             if (r.all { it.isNullOrEmpty() }) return null
             return r.map { it ?: emptyMap() }
         } finally { hilos.shutdownNow() }
