@@ -335,6 +335,7 @@ function bonito(t) {
 const fk = k => tr("km_fmt", k);
 
 function cargar(forzar) {
+  if (S.datos && S.datos.comb !== S.comb) S.datos = null;   // 22-dic: mientras llega lo nuevo no se enseñan los precios del otro combustible
   S.cargando = true; pinta();
   Gas.cargar(S.comb, S.radio, !!forzar, nombreComb(S.comb));
 }

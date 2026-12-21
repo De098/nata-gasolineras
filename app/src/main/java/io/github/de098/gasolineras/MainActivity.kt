@@ -199,28 +199,34 @@ class MainActivity : Activity() {
         runOnUiThread { web.evaluateJavascript("window.alNativo($t)", null) }
     }
 
+    /** 22-dic: número de la última petición. Lo que conteste una anterior (p. ej. el GPS, que tarda, después de
+     *  elegir otro sitio) se descarta para que no pise lo que se ha pedido ahora. */
+    @Volatile private var turno = 0
+    private fun jsDe(n: Int, o: JSONObject) { if (n == turno) js(o) }
+
     private fun arrancar() {
         val (comb, radio, forzar) = ultima ?: return
+        val n = ++turno
         if (pidiendo) return   // cuando conteste el diálogo se repite solo
-        ruta?.let { js(JSONObject().put("tipo", "cargando")); buscarRuta(it, comb, radio, forzar); return }
-        otro?.let { js(JSONObject().put("tipo", "cargando")); buscarEn(it.first, it.second, comb, radio, forzar); return }
+        ruta?.let { js(JSONObject().put("tipo", "cargando")); buscarRuta(n, it, comb, radio, forzar); return }
+        otro?.let { js(JSONObject().put("tipo", "cargando")); buscarEn(n, it.first, it.second, comb, radio, forzar); return }
         if (!Lugares.decidido(this)) return   // la página aún pregunta «¿Usar el GPS?»
         if (!Lugares.usaGps(this)) {
             val s = Lugares.sitio(this)
             if (s == null) { js(JSONObject().put("tipo", "sinSitio")); return }
             js(JSONObject().put("tipo", "cargando"))
-            buscarEn(s.lat, s.lon, comb, radio, forzar)
+            buscarEn(n, s.lat, s.lon, comb, radio, forzar)
             return
         }
         if (!Ubicacion.tienePermiso(this)) { js(JSONObject().put("tipo", "sinPermiso")); return }
         js(JSONObject().put("tipo", "cargando"))
         Ubicacion.obtener(this) { loc ->
             if (loc == null) {
-                js(JSONObject().put("tipo", "sinUbicacion"))
+                jsDe(n, JSONObject().put("tipo", "sinUbicacion"))
                 return@obtener
             }
             Ubicacion.guardar(this, loc.latitude, loc.longitude)
-            buscarEn(loc.latitude, loc.longitude, comb, radio, forzar)
+            if (n == turno) buscarEn(n, loc.latitude, loc.longitude, comb, radio, forzar)
         }
     }
 
@@ -240,35 +246,36 @@ class MainActivity : Activity() {
     }
 
     /** Trabajo con datos en un hilo aparte; cualquier fallo se le cuenta a la página. */
-    private fun enHilo(trabajo: () -> Unit) {
+    private fun enHilo(n: Int? = null, trabajo: () -> Unit) {
         thread {
             try { trabajo() }
-            catch (e: ErrorUsuario) { js(JSONObject().put("tipo", "error").put("mensaje", e.message)) }
-            catch (e: Exception) { js(JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios))) }
+            catch (e: ErrorUsuario) { fallo(n, JSONObject().put("tipo", "error").put("mensaje", e.message)) }
+            catch (e: Exception) { fallo(n, JSONObject().put("tipo", "error").put("mensaje", Datos.s(R.string.err_precios))) }
         }
     }
+    private fun fallo(n: Int?, o: JSONObject) { if (n == null || n == turno) js(o) }
 
     /** Gasolineras del radio alrededor de un punto cualquiera (GPS, sitio predeterminado u otro sitio). */
-    private fun buscarEn(lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) = enHilo {
+    private fun buscarEn(n: Int, lat: Double, lon: Double, comb: Int, radio: Int, forzar: Boolean) = enHilo(n) {
         val r = Datos.obtener(this, forzar)
         val cerca = Datos.cercanas(r.lista, lat, lon, comb, radio.toDouble())
         val ahora = LocalDateTime.now()
         val a = JSONArray()
         for (g in cerca) a.put(fila(g.e, g.km, g.precio, ahora))
-        js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", lat).put("lon", lon)
+        jsDe(n, JSONObject().put("tipo", "datos").put("comb", comb).put("lat", lat).put("lon", lon)
             .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a))
         Widgets.actualizarTodos(this)
     }
 
     /** Gasolineras en el camino: «km» es desde el inicio por la ruta y «dv» el desvío; va también la línea para dibujarla. */
-    private fun buscarRuta(cam: Camino, comb: Int, radio: Int, forzar: Boolean) = enHilo {
+    private fun buscarRuta(n: Int, cam: Camino, comb: Int, radio: Int, forzar: Boolean) = enHilo(n) {
         val r = Datos.obtener(this, forzar)
         val ahora = LocalDateTime.now()
         val a = JSONArray()
         for (g in Ruta.filtrar(r.lista, cam, comb)) a.put(fila(g.e, g.km, g.precio, ahora).put("dv", g.desvio))
         val trazo = JSONArray()
         for (i in cam.lat.indices) trazo.put(JSONArray().put(Math.round(cam.lat[i] * 1e5) / 1e5).put(Math.round(cam.lon[i] * 1e5) / 1e5))
-        js(JSONObject().put("tipo", "datos").put("comb", comb).put("lat", cam.lat[0]).put("lon", cam.lon[0])
+        jsDe(n, JSONObject().put("tipo", "datos").put("comb", comb).put("lat", cam.lat[0]).put("lon", cam.lon[0])
             .put("radio", radio).put("fecha", Datos.fechaCorta(r.fecha)).put("sinRed", r.sinRed).put("lista", a).put("ruta", trazo))
     }
 
