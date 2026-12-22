@@ -11,9 +11,11 @@
 @font-face { font-family: "Nunito"; src: url("/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 /* Siempre tema claro: fondo claro y letra oscura */
 :root { color-scheme: light;
-  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #6f6a78; --acento: #3584e4; --verde: #26a269;
+  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #67626f; --acento: #3584e4; --verde: #26a269; --acento-letra: #1b62c2; --verde-letra: #1a7a4b;
   --sel: #e6effb; --rojo: #c01c28; --rojo-fondo: #fde4e4; --borde: #78858f; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+input:focus, select:focus, :focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }   /* el contorno del navegador sale negro o blanco */
+::placeholder { color: var(--suave); opacity: .85; }   /* el gris del navegador no se leía en oscuro */
 html, body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.4 "Nunito", system-ui, sans-serif; }
 main { max-width: 560px; margin: 0 auto; padding: 12px 16px 24px; }
 button { font: inherit; color: inherit; background: var(--tarjeta); border-radius: 12px; min-height: 48px; padding: 0 16px;
@@ -51,7 +53,7 @@ button.icono svg { width: 26px; height: 26px; display: block; }
 .orden button { min-height: 40px; padding: 0 12px; }
 .rtxt { color: var(--suave); font-size: .85rem; font-weight: 700; margin-bottom: 2px; }
 .vsmedia, .merece { color: var(--suave); font-size: .8rem; font-weight: 700; }
-.merece.si { color: var(--verde); }
+.merece.si { color: var(--verde-letra); }
 .combx { display: flex; align-items: center; min-height: 44px; padding: 2px 2px 2px 4px; font-weight: 700; }
 .combx span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .combx button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin-left: 8px; }
@@ -106,7 +108,7 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
   background: var(--sel); color: var(--texto); border: 1.5px solid var(--borde); }
 .ins.mal { background: var(--rojo-fondo); color: var(--rojo); border-color: var(--rojo); }
 .precio { flex: none; font-weight: 800; font-size: 1.25rem; padding-right: 12px; white-space: nowrap; }
-.precio.barata { color: var(--verde); }
+.precio.barata { color: var(--verde-letra); }
 .msg { text-align: center; color: var(--suave); margin: 30px 12px; }
 .msg button { margin: 8px 4px 0; }
 .pie { text-align: center; color: var(--suave); font-size: .9rem; margin-top: 14px; }
@@ -118,6 +120,7 @@ h2 .marca { display: inline-block; vertical-align: middle; width: 20px; height: 
 .yo { width: 16px; height: 16px; border-radius: 50%; background: #3584e4; border: 3px solid #fff; box-shadow: 0 0 0 2px #3584e4; }
 /* ubicación: fila de ajustes, resultados del buscador y aviso «buscando en otro sitio» */
 button.filaj { display: block; width: 100%; text-align: left; margin: 4px 0; min-height: 48px; padding: 6px 14px; }
+button.primario.filaj { text-align: center; }
 button.filaj small { display: block; color: var(--suave); font-weight: 600; }
 button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 14px; font-weight: 600; overflow-wrap: anywhere; }
 .buscar { display: flex; margin-bottom: 8px; }
@@ -138,7 +141,7 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 #ajustes .aico { display: flex; width: 20px; height: 20px; flex: none; color: var(--acento); }
 #ajustes .aico svg { width: 20px; height: 20px; }
 #ajustes .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
-#ajustes .acampo { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0; padding: 0;
+#ajustes .acampo { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0; padding: 6px 0;
   color: var(--texto); font-size: 1rem; font-weight: 800; }
 #ajustes .acampo + .acampo, #ajustes .anota + .acampo, #ajustes #extras > .combx + .combx,
 #ajustes #extras:not(:empty) + .acampo, #ajustes #mcampos > .acampo:first-child { border-top: 1px solid var(--linea); }
@@ -148,12 +151,12 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 #ajustes .anota { margin: 0 2px; padding: 0 0 12px; font-size: .8rem; color: var(--suave); }
 #ajustes .aboton { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; text-decoration: none; cursor: pointer; font: inherit; font-weight: 800; }
 #ajustes .aboton:active { background: none; opacity: .7; }
-#ajustes .aboton em { font-style: normal; color: var(--acento); font-weight: 700; padding-right: 18px; min-height: 15px; flex: none;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#ajustes .aboton em { font-style: normal; color: var(--acento-letra); font-weight: 700; padding-right: 18px; min-height: 15px; flex: 0 1 auto; min-width: 0; text-align: right;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
 #ajustes .combx { min-height: 56px; padding: 0; font-weight: 800; }
 #ajustes .combx button { border: 0; background: none; color: var(--suave); }
 #ajustes .filaj { margin: 0; border: 0; border-radius: 0; background: none; padding: 8px 18px 8px 0; min-height: 56px; font-weight: 800;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
 #ajustes #ubic > * + *, #ajustes #aradio { border-top: 1px solid var(--linea); }
 /* combustibles: los de siempre y los añadidos con su marca azul; tocar la fila la quita o la pone */
 #ajustes .combx { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; font: inherit; font-weight: 800; color: inherit; cursor: pointer; }
@@ -171,7 +174,7 @@ button.res { display: block; width: 100%; text-align: left; margin: 0 0 6px; pad
 #acercadlg .acerca-ver { color: var(--suave); font-size: .9rem; margin: 2px 0 14px; }
 #acercadlg p.acerca-txt { margin: 0 0 8px; font-size: .85rem; color: var(--suave); }
 #acercadlg .acerca-codigo { margin: 10px 0 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px;
-  border-radius: 22px; background: var(--tarjeta); color: var(--acento); font-weight: 700; text-decoration: none; }
+  border-radius: 22px; background: var(--tarjeta); color: var(--acento-letra); font-weight: 700; text-decoration: none; }
 #acercadlg .acerca-firma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem;
   text-decoration: none; margin-bottom: 12px; }
 #acercadlg .acerca-firma b { color: var(--texto); font-weight: 800; }
