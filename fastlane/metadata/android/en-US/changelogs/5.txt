@@ -1,0 +1,6 @@
+Fixed: prices are back after the Spanish Ministry changed its service.
+Petrol stations along the way between two places.
+No GPS needed: set a default place or search somewhere else.
+Is it worth the trip?: compares the saving with the cost of driving there and back.
+Simpler settings, without the option to hide brands.
+Colours that are easier to read.

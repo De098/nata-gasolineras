@@ -11,13 +11,14 @@ se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade
 
 - **Combustibles**: Gasolina 95 y 98, Diésel, Diésel+ y GLP. Orden por precio o distancia, favoritas arriba,
   filtro «Solo abiertas ahora» (interpreta el horario del Ministerio) y etiqueta «24 h».
-- **Ajustes** (ventana en medio): radio, combustibles poco comunes (GNC, GNL, hidrógeno, AdBlue…), ocultar marcas y comparar con la media de la zona.
+- **Ajustes** (ventana en medio): radio, combustibles poco comunes (GNC, GNL, hidrógeno, AdBlue…), comparar con la media de la zona y «¿Merece la pena ir?».
 - **Mapa** con Leaflet 1.9.4 (BSD-2, en `assets/web/leaflet/`) y teselas de OpenStreetMap.
 - **Widget** «Las 3 más baratas»; el botón ⟳ del widget descarga en segundo plano. Sin trabajos periódicos.
 - Al pulsar una gasolinera se abre la app de mapas que elijas.
 
 ## Datos
-Precios oficiales de la API REST del Ministerio (`sedeaplicaciones.minetur.gob.es`, Precios de Carburantes). Se guardan
+Precios oficiales del Ministerio (Precios de Carburantes). La dirección del servicio se consulta en `geoportalgasolineras.es`; si el
+servicio no da los precios de ahora, se piden al propio Geoportal y, si tampoco, se usan los de ayer. Se guardan
 compactados en un único archivo de la app y se reutilizan 30 minutos; sin red se usa lo último guardado y se indica su fecha.
 
 ## Privacidad

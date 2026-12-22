@@ -1,0 +1,5 @@
+Ajustes nuevos, en una ventana centrada.
+Más combustibles: GNC, GNL, hidrógeno, AdBlue y otros.
+Oculta las marcas que no te interesen.
+Compara cada precio con la media de la zona.
+Arreglado: con la letra grande, los botones de ordenar ya no se salen de la pantalla.
